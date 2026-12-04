@@ -4,6 +4,7 @@ import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
 import interview.guide.modules.knowledgebase.model.KnowledgeBaseEntity;
 import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.Set;
 public class KnowledgeBaseCountService {
 
     private final KnowledgeBaseRepository knowledgeBaseRepository;
+    private final CurrentUserService currentUserService;
 
     /**
      * 批量更新知识库提问计数（使用单条 SQL 批量更新）
@@ -39,7 +41,8 @@ public class KnowledgeBaseCountService {
         List<Long> uniqueIds = knowledgeBaseIds.stream().distinct().toList();
 
         // 验证所有知识库是否存在
-        Set<Long> existingIds = new HashSet<>(knowledgeBaseRepository.findAllById(uniqueIds)
+        Set<Long> existingIds = new HashSet<>(knowledgeBaseRepository
+                .findAllByIdInAndOwnerId(uniqueIds, currentUserService.requireUserId())
                 .stream().map(KnowledgeBaseEntity::getId).toList());
 
         for (Long id : uniqueIds) {

@@ -1,7 +1,7 @@
-import {getErrorMessage, request} from './request';
+import {getCsrfHeader, getErrorMessage, request} from './request';
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.PROD ? '' : 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 // 向量化状态
 export type VectorStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
@@ -81,6 +81,7 @@ export const knowledgeBaseApi = {
     async downloadKnowledgeBase(id: number): Promise<Blob> {
         const response = await axios.get(`${API_BASE_URL}/api/knowledgebase/${id}/download`, {
             responseType: 'blob',
+            withCredentials: true,
         });
         return response.data;
     },
@@ -193,8 +194,10 @@ export const knowledgeBaseApi = {
     try {
       const response = await fetch(`${API_BASE_URL}/api/knowledgebase/query/stream`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
+          ...getCsrfHeader(),
         },
         body: JSON.stringify(req),
       });

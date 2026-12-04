@@ -72,14 +72,13 @@ public class RateLimitAspect {
         String methodName = method.getName();
 
         RateLimit[] rules = method.getAnnotationsByType(RateLimit.class);
-        long nowMs = System.currentTimeMillis();
         String requestId = UUID.randomUUID().toString();
 
         for (RateLimit rule : rules) {
             long intervalMs = calculateIntervalMs(rule.interval(), rule.timeUnit());
             String key = generateKey(className, methodName, rule.dimension());
 
-            Long result = executeRateLimitScript(key, nowMs, requestId, intervalMs, rule.count());
+            Long result = executeRateLimitScript(key, requestId, intervalMs, rule.count());
 
             if (result == null || result == 0) {
                 return handleRateLimitExceeded(joinPoint, rule, key);
@@ -89,10 +88,9 @@ public class RateLimitAspect {
         return joinPoint.proceed();
     }
 
-    private Long executeRateLimitScript(String key, long nowMs, String requestId, long intervalMs, double count) {
+    private Long executeRateLimitScript(String key, String requestId, long intervalMs, double count) {
         List<Object> keysList = Collections.singletonList(key);
         Object[] args = {
-                String.valueOf(nowMs),
                 String.valueOf(1),
                 String.valueOf(intervalMs),
                 String.valueOf(count),

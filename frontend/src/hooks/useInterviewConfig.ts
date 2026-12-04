@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { skillApi, type SkillDTO, type CategoryDTO } from '../api/skill';
 import { historyApi, type ResumeListItem } from '../api/history';
+import { knowledgeBaseApi, type KnowledgeBaseItem } from '../api/knowledgebase';
 import { getSkillIcon } from '../utils/skillIcons';
 import { loadInterviewPreferences } from '../utils/interviewPreferences';
 
@@ -36,6 +37,8 @@ export interface InterviewConfigState {
   parsingJd: boolean;
   jdNeedsReparse: boolean;
   isCustomStartDisabled: boolean;
+  knowledgeBaseIds: number[];
+  availableKBs: KnowledgeBaseItem[];
 }
 
 export function useInterviewConfig(options?: {
@@ -61,6 +64,8 @@ export function useInterviewConfig(options?: {
   const [parsedCustomJdText, setParsedCustomJdText] = useState('');
   const [customCategories, setCustomCategories] = useState<CategoryDTO[]>([]);
   const [parsingJd, setParsingJd] = useState(false);
+  const [knowledgeBaseIds, setKnowledgeBaseIds] = useState<number[]>([]);
+  const [availableKBs, setAvailableKBs] = useState<KnowledgeBaseItem[]>([]);
 
   const isCustomSkill = skillId === CUSTOM_SKILL_ID;
   const jdNeedsReparse = parsedCustomJdText.length > 0 && customJdText !== parsedCustomJdText;
@@ -90,6 +95,15 @@ export function useInterviewConfig(options?: {
     }
   };
 
+  const loadKnowledgeBases = async () => {
+    try {
+      const data = await knowledgeBaseApi.getAllKnowledgeBases(undefined, 'COMPLETED');
+      setAvailableKBs(data);
+    } catch (err) {
+      console.error('Failed to load knowledge bases:', err);
+    }
+  };
+
   const handleParseJd = async () => {
     if (!customJdText || customJdText.length < MIN_JD_LENGTH) {
       alert(`JD 内容太少（至少 ${MIN_JD_LENGTH} 字），请补充后重试`);
@@ -116,6 +130,7 @@ export function useInterviewConfig(options?: {
       }
       loadSkills();
       loadResumes();
+      loadKnowledgeBases();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoLoad, defaultMode, defaultResumeId]);
@@ -144,6 +159,10 @@ export function useInterviewConfig(options?: {
     loadSkills,
     loadResumes,
     handleParseJd,
+    loadKnowledgeBases,
+    // KB state
+    knowledgeBaseIds, setKnowledgeBaseIds,
+    availableKBs,
     // Helpers
     getSkillIcon,
     get selectedSkill() { return skills.find(s => s.id === skillId); },

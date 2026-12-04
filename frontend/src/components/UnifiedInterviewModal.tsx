@@ -26,6 +26,7 @@ export interface UnifiedInterviewConfig {
   plannedDuration: number;
   customJdText?: string;
   customCategories?: import('../api/skill').CategoryDTO[];
+  knowledgeBaseIds?: number[];
 }
 
 interface UnifiedInterviewModalProps {
@@ -62,6 +63,7 @@ export default function UnifiedInterviewModal({
       }
       config.loadSkills();
       config.loadResumes();
+      config.loadKnowledgeBases();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, defaultMode, defaultResumeId]);
@@ -87,6 +89,7 @@ export default function UnifiedInterviewModal({
       plannedDuration: config.plannedDuration,
       customJdText: config.isCustomSkill ? config.parsedCustomJdText : undefined,
       customCategories: config.isCustomSkill ? config.customCategories : undefined,
+      knowledgeBaseIds: config.knowledgeBaseIds.length > 0 ? config.knowledgeBaseIds : undefined,
     });
   };
 
@@ -385,6 +388,57 @@ export default function UnifiedInterviewModal({
                           ))}
                         </select>
                       </div>
+
+                      {/* 关联知识库 */}
+                      {config.availableKBs.length > 0 && (
+                        <div className="bg-gradient-to-br from-emerald-50/80 to-teal-50/80 dark:from-emerald-900/20 dark:to-teal-900/10 rounded-xl p-4 border border-emerald-100 dark:border-emerald-800/30">
+                          <div className="flex items-center gap-3 mb-3">
+                            <FileStack className="w-5 h-5 text-emerald-500" />
+                            <p className="font-semibold text-sm text-emerald-900 dark:text-emerald-100">
+                              关联知识库（可选）
+                            </p>
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                            选择知识库后，AI 将参考其中的内容出题
+                          </p>
+                          <div className="space-y-2 max-h-40 overflow-y-auto">
+                            {config.availableKBs.map(kb => {
+                              const isSelected = config.knowledgeBaseIds.includes(kb.id);
+                              return (
+                                <label
+                                  key={kb.id}
+                                  className={`flex items-center gap-3 p-2.5 rounded-lg border cursor-pointer transition-all
+                                    ${isSelected
+                                      ? 'border-emerald-300 dark:border-emerald-600 bg-emerald-50/50 dark:bg-emerald-900/20'
+                                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                                    }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    onChange={() => {
+                                      if (isSelected) {
+                                        config.setKnowledgeBaseIds(config.knowledgeBaseIds.filter(id => id !== kb.id));
+                                      } else {
+                                        config.setKnowledgeBaseIds([...config.knowledgeBaseIds, kb.id]);
+                                      }
+                                    }}
+                                    className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate block">
+                                      {kb.name}
+                                    </span>
+                                    {kb.category && (
+                                      <span className="text-xs text-slate-400">{kb.category}</span>
+                                    )}
+                                  </div>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
 
                       {/* 文字面试 - 题目数 */}
                       {config.mode === 'text' && (

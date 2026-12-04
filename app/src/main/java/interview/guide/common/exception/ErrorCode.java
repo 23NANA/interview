@@ -18,6 +18,12 @@ public enum ErrorCode {
     NOT_FOUND(404, "资源不存在"),
     METHOD_NOT_ALLOWED(405, "请求方法不支持"),
     INTERNAL_ERROR(500, "服务器内部错误"),
+
+    // ========== 用户与认证错误 11xxx ==========
+    USERNAME_ALREADY_EXISTS(11001, "用户名已存在"),
+    EMAIL_ALREADY_EXISTS(11002, "邮箱已被注册"),
+    INVALID_CREDENTIALS(11003, "用户名或密码错误"),
+    USER_DISABLED(11004, "用户账号已停用"),
     
     // ========== 简历模块错误 2xxx ==========
     RESUME_NOT_FOUND(2001, "简历不存在"),

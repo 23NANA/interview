@@ -39,6 +39,8 @@ public class InterviewPersistenceService {
     private final InterviewAnswerRepository answerRepository;
     private final ResumeRepository resumeRepository;
     private final ObjectMapper objectMapper;
+    private final interview.guide.modules.user.service.CurrentUserService currentUserService;
+    private final interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository knowledgeBaseRepository;
     
     /**
      * 保存新的面试会话（支持可选简历）
@@ -49,9 +51,12 @@ public class InterviewPersistenceService {
                                               List<InterviewQuestionDTO> questions,
                                               String llmProvider,
                                               String skillId,
-                                              String difficulty) {
+                                              String difficulty,
+                                              List<Long> knowledgeBaseIds) {
         try {
             InterviewSessionEntity session = new InterviewSessionEntity();
+            Long ownerId = currentUserService.requireUserId();
+            session.setOwnerId(ownerId);
             session.setSessionId(sessionId);
             session.setTotalQuestions(totalQuestions);
             session.setCurrentQuestionIndex(0);
@@ -63,8 +68,32 @@ public class InterviewPersistenceService {
 
             // 简历可选：有 resumeId 则关联简历
             if (resumeId != null) {
-                Optional<ResumeEntity> resumeOpt = resumeRepository.findById(resumeId);
-                resumeOpt.ifPresent(session::setResume);
+                Optional<ResumeEntity> resumeOpt = resumeRepository.findByIdAndOwnerId(resumeId, ownerId);
+                ResumeEntity resume = resumeOpt.orElseThrow(() ->
+                    new BusinessException(ErrorCode.RESUME_NOT_FOUND)
+                );
+                session.setResume(resume);
+            }
+
+            // 知识库关联
+            if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
+                long ownedCount = knowledgeBaseRepository
+                    .findAllByIdInAndOwnerId(knowledgeBaseIds, ownerId)
+                    .stream()
+                    .map(interview.guide.modules.knowledgebase.model.KnowledgeBaseEntity::getId)
+                    .distinct()
+                    .count();
+                if (ownedCount != knowledgeBaseIds.stream().distinct().count()) {
+                    throw new BusinessException(
+                        ErrorCode.KNOWLEDGE_BASE_NOT_FOUND,
+                        "部分知识库不存在"
+                    );
+                }
+                try {
+                    session.setKnowledgeBaseIds(objectMapper.writeValueAsString(knowledgeBaseIds));
+                } catch (Exception e) {
+                    log.warn("序列化 knowledgeBaseIds 失败: {}", e.getMessage());
+                }
             }
 
             InterviewSessionEntity saved = sessionRepository.save(session);
@@ -247,21 +276,35 @@ public class InterviewPersistenceService {
      * 根据会话ID获取会话
      */
     public Optional<InterviewSessionEntity> findBySessionId(String sessionId) {
-        return sessionRepository.findBySessionId(sessionId);
+        return currentUserService.getUserId()
+            .map(ownerId -> sessionRepository.findBySessionIdAndOwnerId(sessionId, ownerId))
+            .orElseGet(() -> sessionRepository.findBySessionId(sessionId));
     }
     
     /**
      * 获取简历的所有面试记录
      */
     public List<InterviewSessionEntity> findByResumeId(Long resumeId) {
-        return sessionRepository.findByResumeIdOrderByCreatedAtDesc(resumeId);
+        return sessionRepository.findByResumeIdAndOwnerIdOrderByCreatedAtDesc(
+            resumeId, currentUserService.requireUserId()
+        );
+    }
+
+    public void requireOwnedResume(Long resumeId) {
+        if (resumeRepository.findByIdAndOwnerId(
+            resumeId, currentUserService.requireUserId()
+        ).isEmpty()) {
+            throw new BusinessException(ErrorCode.RESUME_NOT_FOUND);
+        }
     }
 
     /**
      * 获取所有面试记录（按创建时间倒序）
      */
     public List<InterviewSessionEntity> findAll() {
-        return sessionRepository.findAllByOrderByCreatedAtDesc();
+        return sessionRepository.findAllByOwnerIdOrderByCreatedAtDesc(
+            currentUserService.requireUserId()
+        );
     }
     
     /**
@@ -271,7 +314,10 @@ public class InterviewPersistenceService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteSessionsByResumeId(Long resumeId) {
-        List<InterviewSessionEntity> sessions = sessionRepository.findByResumeIdOrderByCreatedAtDesc(resumeId);
+        List<InterviewSessionEntity> sessions = sessionRepository
+            .findByResumeIdAndOwnerIdOrderByCreatedAtDesc(
+                resumeId, currentUserService.requireUserId()
+            );
         if (!sessions.isEmpty()) {
             sessionRepository.deleteAll(sessions);
             log.info("已删除 {} 个面试会话（包含所有答案）", sessions.size());
@@ -285,7 +331,7 @@ public class InterviewPersistenceService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteSessionBySessionId(String sessionId) {
-        Optional<InterviewSessionEntity> sessionOpt = sessionRepository.findBySessionId(sessionId);
+        Optional<InterviewSessionEntity> sessionOpt = findBySessionId(sessionId);
         if (sessionOpt.isPresent()) {
             sessionRepository.delete(sessionOpt.get());
             log.info("已删除面试会话: sessionId={}", sessionId);
@@ -302,7 +348,9 @@ public class InterviewPersistenceService {
             InterviewSessionEntity.SessionStatus.CREATED,
             InterviewSessionEntity.SessionStatus.IN_PROGRESS
         );
-        return sessionRepository.findFirstByResumeIdAndStatusInOrderByCreatedAtDesc(resumeId, unfinishedStatuses);
+        return sessionRepository.findFirstByResumeIdAndOwnerIdAndStatusInOrderByCreatedAtDesc(
+            resumeId, currentUserService.requireUserId(), unfinishedStatuses
+        );
     }
     
     /**
@@ -321,9 +369,14 @@ public class InterviewPersistenceService {
     public List<HistoricalQuestion> getHistoricalQuestions(String skillId, Long resumeId) {
         List<InterviewSessionEntity> sessions;
         if (resumeId != null) {
-            sessions = sessionRepository.findTop10ByResumeIdAndSkillIdOrderByCreatedAtDesc(resumeId, skillId);
+            sessions = sessionRepository
+                .findTop10ByResumeIdAndSkillIdAndOwnerIdOrderByCreatedAtDesc(
+                    resumeId, skillId, currentUserService.requireUserId()
+                );
         } else {
-            sessions = sessionRepository.findTop10BySkillIdOrderByCreatedAtDesc(skillId);
+            sessions = sessionRepository.findTop10BySkillIdAndOwnerIdOrderByCreatedAtDesc(
+                skillId, currentUserService.requireUserId()
+            );
         }
 
         log.info("加载历史题目: skillId={}, resumeId={}, 查到 {} 个历史会话", skillId, resumeId, sessions.size());

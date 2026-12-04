@@ -22,6 +22,8 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
      */
     Optional<InterviewSessionEntity> findBySessionId(String sessionId);
 
+    Optional<InterviewSessionEntity> findBySessionIdAndOwnerId(String sessionId, Long ownerId);
+
     /**
      * 根据会话ID查找（同时加载关联的简历）
      */
@@ -37,6 +39,10 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
      * 根据简历ID查找所有面试记录
      */
     List<InterviewSessionEntity> findByResumeIdOrderByCreatedAtDesc(Long resumeId);
+
+    List<InterviewSessionEntity> findByResumeIdAndOwnerIdOrderByCreatedAtDesc(
+        Long resumeId, Long ownerId
+    );
 
     /**
      * 根据简历ID查找最近的面试记录（用于历史题去重）
@@ -63,6 +69,20 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
      * 查找所有面试会话（按创建时间倒序）
      */
     List<InterviewSessionEntity> findAllByOrderByCreatedAtDesc();
+
+    List<InterviewSessionEntity> findAllByOwnerIdOrderByCreatedAtDesc(Long ownerId);
+
+    Optional<InterviewSessionEntity> findFirstByResumeIdAndOwnerIdAndStatusInOrderByCreatedAtDesc(
+        Long resumeId, Long ownerId, List<SessionStatus> statuses
+    );
+
+    List<InterviewSessionEntity> findTop10ByResumeIdAndSkillIdAndOwnerIdOrderByCreatedAtDesc(
+        Long resumeId, String skillId, Long ownerId
+    );
+
+    List<InterviewSessionEntity> findTop10BySkillIdAndOwnerIdOrderByCreatedAtDesc(
+        String skillId, Long ownerId
+    );
 
     /**
      * 根据 skillId 查找最近的面试记录（用于通用模式历史题去重）

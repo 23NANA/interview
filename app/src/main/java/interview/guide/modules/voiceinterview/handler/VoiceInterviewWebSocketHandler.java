@@ -24,6 +24,8 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import org.springframework.security.core.Authentication;
+import interview.guide.common.security.PlatformUserPrincipal;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -139,6 +141,18 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         String sessionId = extractSessionId(session);
+        Authentication authentication = (Authentication) session.getPrincipal();
+        if (authentication == null
+            || !(authentication.getPrincipal() instanceof PlatformUserPrincipal principal)) {
+            session.close(CloseStatus.NOT_ACCEPTABLE.withReason("Authentication required"));
+            return;
+        }
+        VoiceInterviewSessionEntity ownedSession = interviewService.getSession(Long.valueOf(sessionId));
+        if (ownedSession == null
+            || !principal.userId().toString().equals(ownedSession.getUserId())) {
+            session.close(CloseStatus.POLICY_VIOLATION.withReason("Session access denied"));
+            return;
+        }
 
         // Increase message size limits for audio streaming
         // 1 second of PCM audio @ 16kHz, 16-bit = ~32KB raw, ~42KB base64

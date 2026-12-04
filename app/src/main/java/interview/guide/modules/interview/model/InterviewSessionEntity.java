@@ -13,6 +13,7 @@ import java.util.List;
  */
 @Entity
 @Table(name = "interview_sessions", indexes = {
+    @Index(name = "idx_interview_owner_created", columnList = "owner_id,createdAt"),
     @Index(name = "idx_interview_session_resume_created", columnList = "resume_id,created_at"),
     @Index(name = "idx_interview_session_resume_status_created", columnList = "resume_id,status,created_at"),
     @Index(name = "idx_interview_session_skill_created", columnList = "skillId,createdAt")
@@ -22,6 +23,9 @@ public class InterviewSessionEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "owner_id", nullable = false)
+    private Long ownerId;
     
     // 会话ID (UUID)
     @Column(nullable = false, unique = true, length = 36)
@@ -101,6 +105,10 @@ public class InterviewSessionEntity {
     // LLM提供商
     @Column(length = 50)
     private String llmProvider = "dashscope";
+
+    // 关联的知识库 ID 列表（JSON 数组，如 "[1,3,5]"）
+    @Column(columnDefinition = "TEXT")
+    private String knowledgeBaseIds;
     
     public enum SessionStatus {
         CREATED,      // 会话已创建
@@ -117,6 +125,14 @@ public class InterviewSessionEntity {
     // Getters and Setters
     public Long getId() {
         return id;
+    }
+
+    public Long getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
     }
     
     public void setId(Long id) {
@@ -261,6 +277,14 @@ public class InterviewSessionEntity {
 
     public void setLlmProvider(String llmProvider) {
         this.llmProvider = llmProvider;
+    }
+
+    public String getKnowledgeBaseIds() {
+        return knowledgeBaseIds;
+    }
+
+    public void setKnowledgeBaseIds(String knowledgeBaseIds) {
+        this.knowledgeBaseIds = knowledgeBaseIds;
     }
 
     public String getSkillId() {

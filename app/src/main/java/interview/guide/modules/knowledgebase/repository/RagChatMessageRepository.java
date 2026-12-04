@@ -46,4 +46,11 @@ public interface RagChatMessageRepository extends JpaRepository<RagChatMessageEn
      * 统计所有用户消息数（即总提问次数）
      */
     long countByType(MessageType type);
+
+    @Query("SELECT COUNT(m) FROM RagChatMessageEntity m "
+        + "WHERE m.type = :type AND m.session.ownerId = :ownerId")
+    long countByTypeAndOwnerId(
+        @Param("type") MessageType type,
+        @Param("ownerId") Long ownerId
+    );
 }

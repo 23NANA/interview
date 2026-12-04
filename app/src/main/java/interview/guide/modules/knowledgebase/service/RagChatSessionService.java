@@ -15,6 +15,7 @@ import interview.guide.modules.knowledgebase.model.RagChatSessionEntity;
 import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import interview.guide.modules.knowledgebase.repository.RagChatMessageRepository;
 import interview.guide.modules.knowledgebase.repository.RagChatSessionRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class RagChatSessionService {
     private final KnowledgeBaseQueryService queryService;
     private final RagChatMapper ragChatMapper;
     private final KnowledgeBaseMapper knowledgeBaseMapper;
+    private final CurrentUserService currentUserService;
 
     /**
      * 创建新会话
@@ -47,7 +49,9 @@ public class RagChatSessionService {
     public SessionDTO createSession(CreateSessionRequest request) {
         // 验证知识库存在
         List<KnowledgeBaseEntity> knowledgeBases = knowledgeBaseRepository
-            .findAllById(request.knowledgeBaseIds());
+            .findAllByIdInAndOwnerId(
+                request.knowledgeBaseIds(), currentUserService.requireUserId()
+            );
 
         if (knowledgeBases.size() != request.knowledgeBaseIds().size()) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "部分知识库不存在");
@@ -55,6 +59,7 @@ public class RagChatSessionService {
 
         // 创建会话
         RagChatSessionEntity session = new RagChatSessionEntity();
+        session.setOwnerId(currentUserService.requireUserId());
         session.setTitle(request.title() != null && !request.title().isBlank()
             ? request.title()
             : generateTitle(knowledgeBases));
@@ -71,7 +76,9 @@ public class RagChatSessionService {
      * 获取会话列表
      */
     public List<SessionListItemDTO> listSessions() {
-        return sessionRepository.findAllOrderByPinnedAndUpdatedAtDesc()
+        return sessionRepository.findAllByOwnerIdOrderByPinnedAndUpdatedAtDesc(
+                currentUserService.requireUserId()
+            )
             .stream()
             .map(ragChatMapper::toSessionListItemDTO)
             .toList();
@@ -84,7 +91,9 @@ public class RagChatSessionService {
     public SessionDetailDTO getSessionDetail(Long sessionId) {
         // 先加载会话和知识库
         RagChatSessionEntity session = sessionRepository
-            .findByIdWithKnowledgeBases(sessionId)
+            .findByIdAndOwnerIdWithKnowledgeBases(
+                sessionId, currentUserService.requireUserId()
+            )
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
 
         // 再单独加载消息（避免笛卡尔积）
@@ -106,7 +115,9 @@ public class RagChatSessionService {
      */
     @Transactional
     public Long prepareStreamMessage(Long sessionId, String question) {
-        RagChatSessionEntity session = sessionRepository.findByIdWithKnowledgeBases(sessionId)
+        RagChatSessionEntity session = sessionRepository.findByIdAndOwnerIdWithKnowledgeBases(
+                sessionId, currentUserService.requireUserId()
+            )
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
 
         // 获取当前消息数量作为起始顺序
@@ -158,7 +169,9 @@ public class RagChatSessionService {
      * 获取流式回答
      */
     public Flux<String> getStreamAnswer(Long sessionId, String question) {
-        RagChatSessionEntity session = sessionRepository.findByIdWithKnowledgeBases(sessionId)
+        RagChatSessionEntity session = sessionRepository.findByIdAndOwnerIdWithKnowledgeBases(
+                sessionId, currentUserService.requireUserId()
+            )
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
 
         List<Long> kbIds = session.getKnowledgeBaseIds();
@@ -171,8 +184,7 @@ public class RagChatSessionService {
      */
     @Transactional
     public void updateSessionTitle(Long sessionId, String title) {
-        RagChatSessionEntity session = sessionRepository.findById(sessionId)
-            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
+        RagChatSessionEntity session = findOwnedSession(sessionId);
 
         session.setTitle(title);
         sessionRepository.save(session);
@@ -185,8 +197,7 @@ public class RagChatSessionService {
      */
     @Transactional
     public void togglePin(Long sessionId) {
-        RagChatSessionEntity session = sessionRepository.findById(sessionId)
-            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
+        RagChatSessionEntity session = findOwnedSession(sessionId);
 
         // 处理 null 值（兼容旧数据）
         Boolean currentPinned = session.getIsPinned() != null ? session.getIsPinned() : false;
@@ -201,11 +212,14 @@ public class RagChatSessionService {
      */
     @Transactional
     public void updateSessionKnowledgeBases(Long sessionId, List<Long> knowledgeBaseIds) {
-        RagChatSessionEntity session = sessionRepository.findById(sessionId)
-            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
+        RagChatSessionEntity session = findOwnedSession(sessionId);
 
         List<KnowledgeBaseEntity> knowledgeBases = knowledgeBaseRepository
-            .findAllById(knowledgeBaseIds);
+            .findAllByIdInAndOwnerId(knowledgeBaseIds, currentUserService.requireUserId());
+
+        if (knowledgeBases.size() != knowledgeBaseIds.stream().distinct().count()) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "部分知识库不存在");
+        }
 
         session.setKnowledgeBases(new HashSet<>(knowledgeBases));
         sessionRepository.save(session);
@@ -218,15 +232,19 @@ public class RagChatSessionService {
      */
     @Transactional
     public void deleteSession(Long sessionId) {
-        if (!sessionRepository.existsById(sessionId)) {
-            throw new BusinessException(ErrorCode.NOT_FOUND, "会话不存在");
-        }
-        sessionRepository.deleteById(sessionId);
+        sessionRepository.delete(findOwnedSession(sessionId));
 
         log.info("删除会话: sessionId={}", sessionId);
     }
 
     // ========== 私有方法 ==========
+
+    private RagChatSessionEntity findOwnedSession(Long sessionId) {
+        return sessionRepository.findByIdAndOwnerId(
+                sessionId, currentUserService.requireUserId()
+            )
+            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在"));
+    }
 
     private String generateTitle(List<KnowledgeBaseEntity> knowledgeBases) {
         if (knowledgeBases.isEmpty()) {

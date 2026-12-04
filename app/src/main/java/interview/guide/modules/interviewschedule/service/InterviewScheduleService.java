@@ -4,6 +4,7 @@ import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
 import interview.guide.modules.interviewschedule.model.*;
 import interview.guide.modules.interviewschedule.repository.InterviewScheduleRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class InterviewScheduleService {
 
     private final InterviewScheduleRepository repository;
+    private final CurrentUserService currentUserService;
 
     private static final String[] COPYABLE_FIELDS = {
         "companyName", "position", "interviewTime", "interviewType",
@@ -27,6 +29,7 @@ public class InterviewScheduleService {
     @Transactional
     public InterviewScheduleDTO create(CreateInterviewRequest request) {
         InterviewScheduleEntity entity = new InterviewScheduleEntity();
+        entity.setOwnerId(currentUserService.requireUserId());
         BeanUtils.copyProperties(request, entity);
         entity.setStatus(InterviewStatus.PENDING);
 
@@ -42,7 +45,7 @@ public class InterviewScheduleService {
 
     @Transactional
     public void delete(Long id) {
-        repository.deleteById(id);
+        repository.delete(getByIdOrThrow(id));
     }
 
     @Transactional
@@ -56,11 +59,17 @@ public class InterviewScheduleService {
         List<InterviewScheduleEntity> entities;
 
         if (start != null && end != null) {
-            entities = repository.findByInterviewTimeBetween(start, end);
+            entities = repository.findByOwnerIdAndInterviewTimeBetween(
+                currentUserService.requireUserId(), start, end
+            );
         } else if (status != null) {
-            entities = repository.findByStatus(InterviewStatus.valueOf(status));
+            entities = repository.findByOwnerIdAndStatus(
+                currentUserService.requireUserId(), InterviewStatus.valueOf(status)
+            );
         } else {
-            entities = repository.findAll();
+            entities = repository.findAllByOwnerIdOrderByInterviewTimeAsc(
+                currentUserService.requireUserId()
+            );
         }
 
         return entities.stream()
@@ -73,7 +82,7 @@ public class InterviewScheduleService {
     }
 
     private InterviewScheduleEntity getByIdOrThrow(Long id) {
-        return repository.findById(id)
+        return repository.findByIdAndOwnerId(id, currentUserService.requireUserId())
             .orElseThrow(() -> new BusinessException(ErrorCode.INTERVIEW_SCHEDULE_NOT_FOUND, "面试日程不存在: " + id));
     }
 

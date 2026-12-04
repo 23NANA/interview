@@ -10,6 +10,12 @@ server:
   port: 8080
   # 明确指定HTTP响应编码
   servlet:
+    session:
+      cookie:
+        name: INTERVIEW_SESSION
+        http-only: true
+        secure: ${APP_SESSION_COOKIE_SECURE:false}
+        same-site: lax
     encoding:
       charset: UTF-8
       enabled: true
@@ -30,6 +36,12 @@ spring:
     import: optional:classpath:voice-interview-opening.yml
   application:
     name: ai-interview-platform
+
+  session:
+    store-type: redis
+    timeout: ${APP_SESSION_TIMEOUT:7d}
+    redis:
+      namespace: interview-guide:session
 
   # 启用虚拟线程 (Java 21+)
   # 显著提升 I/O 密集型场景的并发能力，特别适合 AI 调用和 SSE 长连接
@@ -53,13 +65,16 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+        # 启用 Hibernate 统计信息（用于 Micrometer 指标）
+        generate_statistics: true
+        # 统计日志间隔（毫秒），0 表示不自动输出日志
+        statistics.logging.enabled: false
 
   servlet:
     multipart:
       enabled: true
       max-file-size: 50MB  # 支持知识库上传（简历限制在业务层检查）
       max-request-size: 50MB
-  
 
   # Redisson配置 (使用 spring.redis.redisson，参考官方文档)
   redis:
@@ -72,7 +87,7 @@ spring:
           connectionPoolSize: 64
           subscriptionConnectionMinimumIdleSize: 1
           subscriptionConnectionPoolSize: 50
-  
+
   # Spring AI - 阿里云DashScope (OpenAI兼容模式)
   ai:
     openai:
@@ -126,7 +141,7 @@ app:
     structured-max-attempts: ${APP_AI_STRUCTURED_MAX_ATTEMPTS:2}
     # 重试时是否将上次错误原因注入提示词，帮助模型定向修复输出
     structured-include-last-error: ${APP_AI_STRUCTURED_INCLUDE_LAST_ERROR:true}
-    # 是否启用“修复型重试提示词”（关闭后每次重试沿用原始 system prompt）
+    # 是否启用"修复型重试提示词"（关闭后每次重试沿用原始 system prompt）
     structured-retry-use-repair-prompt: ${APP_AI_STRUCTURED_RETRY_USE_REPAIR_PROMPT:true}
     # 修复型重试提示词中是否追加严格 JSON 指令
     structured-retry-append-strict-json-instruction: ${APP_AI_STRUCTURED_RETRY_APPEND_STRICT_JSON_INSTRUCTION:true}
@@ -163,7 +178,7 @@ app:
     secret-key: ${APP_STORAGE_SECRET_KEY:minioadmin}
     bucket: ${APP_STORAGE_BUCKET:interview-guide}
     region: ${APP_STORAGE_REGION:us-east-1}
-  
+
   # CORS配置 - React前端
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:80}
@@ -256,3 +271,26 @@ app:
       bit-rate: ${APP_VOICE_INTERVIEW_AUDIO_BIT_RATE:24000}
       channels: ${APP_VOICE_INTERVIEW_AUDIO_CHANNELS:1}
       chunk-duration: ${APP_VOICE_INTERVIEW_AUDIO_CHUNK_DURATION:2000}  # 2 seconds
+
+# =============================================
+# Actuator 端点配置 - 指标暴露
+# =============================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,info
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    export:
+      prometheus:
+        enabled: true

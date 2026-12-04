@@ -13,6 +13,24 @@ import {
   VoiceInterviewWebSocket,
 } from '../api/voiceInterview';
 
+function resolveWebSocketUrl(serverUrl: string | undefined, sessionId: number): string {
+  const fallbackPath = `/ws/voice-interview/${sessionId}`;
+  const pageProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const fallback = `${pageProtocol}//${window.location.host}${fallbackPath}`;
+  if (!serverUrl) return fallback;
+
+  try {
+    const parsed = new URL(serverUrl, window.location.origin);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      parsed.protocol = pageProtocol;
+      parsed.host = window.location.host;
+    }
+    return parsed.toString();
+  } catch {
+    return fallback;
+  }
+}
+
 export default function VoiceInterviewPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -395,7 +413,7 @@ export default function VoiceInterviewPage() {
       setSessionId(session.sessionId);
       setCurrentPhase(session.currentPhase);
 
-      const wsUrl = session.webSocketUrl || `ws://localhost:8080/ws/voice-interview/${session.sessionId}`;
+      const wsUrl = resolveWebSocketUrl(session.webSocketUrl, session.sessionId);
       connectWithHandlers(session.sessionId, wsUrl);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '创建面试会话失败，请重试';
@@ -429,7 +447,7 @@ export default function VoiceInterviewPage() {
       });
       setMessages(restored);
 
-      const wsUrl = session.webSocketUrl || `ws://localhost:8080/ws/voice-interview/${session.sessionId}`;
+      const wsUrl = resolveWebSocketUrl(session.webSocketUrl, session.sessionId);
       connectWithHandlers(session.sessionId, wsUrl);
     } catch (error) {
       setError(error instanceof Error ? error.message : '恢复会话失败');

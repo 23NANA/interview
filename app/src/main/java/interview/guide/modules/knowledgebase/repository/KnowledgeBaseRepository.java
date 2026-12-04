@@ -22,6 +22,18 @@ public interface KnowledgeBaseRepository extends JpaRepository<KnowledgeBaseEnti
      */
     Optional<KnowledgeBaseEntity> findByFileHash(String fileHash);
 
+    Optional<KnowledgeBaseEntity> findByOwnerIdAndFileHash(Long ownerId, String fileHash);
+
+    Optional<KnowledgeBaseEntity> findByIdAndOwnerId(Long id, Long ownerId);
+
+    List<KnowledgeBaseEntity> findAllByIdInAndOwnerId(List<Long> ids, Long ownerId);
+
+    List<KnowledgeBaseEntity> findAllByOwnerIdOrderByUploadedAtDesc(Long ownerId);
+
+    List<KnowledgeBaseEntity> findByOwnerIdAndVectorStatusOrderByUploadedAtDesc(
+        Long ownerId, VectorStatus vectorStatus
+    );
+
     /**
      * 检查文件哈希是否存在
      */
@@ -38,21 +50,40 @@ public interface KnowledgeBaseRepository extends JpaRepository<KnowledgeBaseEnti
     @Query("SELECT DISTINCT k.category FROM KnowledgeBaseEntity k WHERE k.category IS NOT NULL ORDER BY k.category")
     List<String> findAllCategories();
 
+    @Query("SELECT DISTINCT k.category FROM KnowledgeBaseEntity k "
+        + "WHERE k.ownerId = :ownerId AND k.category IS NOT NULL ORDER BY k.category")
+    List<String> findAllCategoriesByOwnerId(@Param("ownerId") Long ownerId);
+
     /**
      * 根据分类查找知识库
      */
     List<KnowledgeBaseEntity> findByCategoryOrderByUploadedAtDesc(String category);
+
+    List<KnowledgeBaseEntity> findByOwnerIdAndCategoryOrderByUploadedAtDesc(
+        Long ownerId, String category
+    );
 
     /**
      * 查找未分类的知识库
      */
     List<KnowledgeBaseEntity> findByCategoryIsNullOrderByUploadedAtDesc();
 
+    List<KnowledgeBaseEntity> findByOwnerIdAndCategoryIsNullOrderByUploadedAtDesc(Long ownerId);
+
     /**
      * 按名称或文件名模糊搜索（不区分大小写）
      */
     @Query("SELECT k FROM KnowledgeBaseEntity k WHERE LOWER(k.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(k.originalFilename) LIKE LOWER(CONCAT('%', :keyword, '%')) ORDER BY k.uploadedAt DESC")
     List<KnowledgeBaseEntity> searchByKeyword(@Param("keyword") String keyword);
+
+    @Query("SELECT k FROM KnowledgeBaseEntity k WHERE k.ownerId = :ownerId AND "
+        + "(LOWER(k.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
+        + "LOWER(k.originalFilename) LIKE LOWER(CONCAT('%', :keyword, '%'))) "
+        + "ORDER BY k.uploadedAt DESC")
+    List<KnowledgeBaseEntity> searchByOwnerIdAndKeyword(
+        @Param("ownerId") Long ownerId,
+        @Param("keyword") String keyword
+    );
 
     /**
      * 按文件大小排序
@@ -98,6 +129,14 @@ public interface KnowledgeBaseRepository extends JpaRepository<KnowledgeBaseEnti
      * 按向量化状态统计数量
      */
     long countByVectorStatus(VectorStatus vectorStatus);
+
+    long countByOwnerId(Long ownerId);
+
+    long countByOwnerIdAndVectorStatus(Long ownerId, VectorStatus vectorStatus);
+
+    @Query("SELECT COALESCE(SUM(k.accessCount), 0) FROM KnowledgeBaseEntity k "
+        + "WHERE k.ownerId = :ownerId")
+    long sumAccessCountByOwnerId(@Param("ownerId") Long ownerId);
 
     /**
      * 按向量化状态查找知识库（按上传时间倒序）

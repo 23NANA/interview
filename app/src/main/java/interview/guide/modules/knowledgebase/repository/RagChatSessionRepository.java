@@ -26,11 +26,19 @@ public interface RagChatSessionRepository extends JpaRepository<RagChatSessionEn
      */
     List<RagChatSessionEntity> findAllByOrderByUpdatedAtDesc();
 
+    Optional<RagChatSessionEntity> findByIdAndOwnerId(Long id, Long ownerId);
+
     /**
      * 获取所有会话（按置顶状态和更新时间排序：置顶的在前，然后按更新时间倒序）
      */
     @Query("SELECT s FROM RagChatSessionEntity s ORDER BY s.isPinned DESC, s.updatedAt DESC")
     List<RagChatSessionEntity> findAllOrderByPinnedAndUpdatedAtDesc();
+
+    @Query("SELECT s FROM RagChatSessionEntity s WHERE s.ownerId = :ownerId "
+        + "ORDER BY s.isPinned DESC, s.updatedAt DESC")
+    List<RagChatSessionEntity> findAllByOwnerIdOrderByPinnedAndUpdatedAtDesc(
+        @Param("ownerId") Long ownerId
+    );
 
     /**
      * 根据知识库ID查找相关会话
@@ -50,4 +58,11 @@ public interface RagChatSessionRepository extends JpaRepository<RagChatSessionEn
      */
     @Query("SELECT s FROM RagChatSessionEntity s LEFT JOIN FETCH s.knowledgeBases WHERE s.id = :id")
     Optional<RagChatSessionEntity> findByIdWithKnowledgeBases(@Param("id") Long id);
+
+    @Query("SELECT s FROM RagChatSessionEntity s LEFT JOIN FETCH s.knowledgeBases "
+        + "WHERE s.id = :id AND s.ownerId = :ownerId")
+    Optional<RagChatSessionEntity> findByIdAndOwnerIdWithKnowledgeBases(
+        @Param("id") Long id,
+        @Param("ownerId") Long ownerId
+    );
 }

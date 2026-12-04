@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
 
 import java.util.List;
 
@@ -30,13 +32,19 @@ public class AnswerEvaluationService {
     private final UnifiedEvaluationService unifiedEvaluationService;
     private final InterviewPersistenceService persistenceService;
     private final InterviewSkillService skillService;
+    private final KbSearchService kbSearchService;
+    private final ObjectMapper objectMapper;
 
     public AnswerEvaluationService(UnifiedEvaluationService unifiedEvaluationService,
                                    InterviewPersistenceService persistenceService,
-                                   InterviewSkillService skillService) {
+                                   InterviewSkillService skillService,
+                                   KbSearchService kbSearchService,
+                                   ObjectMapper objectMapper) {
         this.unifiedEvaluationService = unifiedEvaluationService;
         this.persistenceService = persistenceService;
         this.skillService = skillService;
+        this.kbSearchService = kbSearchService;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -52,11 +60,17 @@ public class AnswerEvaluationService {
                 .map(q -> new QaRecord(q.questionIndex(), q.question(), q.category(), q.userAnswer()))
                 .toList();
 
+            // 构建 skill 参考内容
+            var sessionOpt = persistenceService.findBySessionId(sessionId);
             String referenceContext = skillService.buildEvaluationReferenceSectionSafe(
-                persistenceService.findBySessionId(sessionId)
-                    .map(s -> s.getSkillId())
-                    .orElse(null)
+                sessionOpt.map(s -> s.getSkillId()).orElse(null)
             );
+
+            // 追加知识库参考内容
+            String kbContext = buildKbEvaluationContext(sessionOpt.map(s -> s.getKnowledgeBaseIds()).orElse(null));
+            if (!kbContext.isEmpty()) {
+                referenceContext = referenceContext + "\n\n" + kbContext;
+            }
 
             // 调用通用评估服务
             EvaluationReport report = unifiedEvaluationService.evaluate(
@@ -71,6 +85,24 @@ public class AnswerEvaluationService {
             log.error("面试评估失败: {}", e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERVIEW_EVALUATION_FAILED,
                 "面试评估失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 从会话关联的知识库检索与面试题相关的文档，追加到评估参考上下文。
+     */
+    private String buildKbEvaluationContext(String knowledgeBaseIdsJson) {
+        if (knowledgeBaseIdsJson == null || knowledgeBaseIdsJson.isBlank()) {
+            return "";
+        }
+        try {
+            List<Long> kbIds = objectMapper.readValue(knowledgeBaseIdsJson, new TypeReference<List<Long>>() {});
+            // 使用通用的技术关键词检索（没有具体问题时检索"技术面试"相关的内容）
+            List<String> queries = List.of("面试", "技术", "架构", "设计");
+            return kbSearchService.searchInterviewContext(kbIds, queries, 3000);
+        } catch (Exception e) {
+            log.warn("KB 评估上下文检索失败: {}", e.getMessage());
+            return "";
         }
     }
 

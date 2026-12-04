@@ -4,12 +4,15 @@ import interview.guide.common.config.AppConfigProperties;
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
 import interview.guide.common.model.AsyncTaskStatus;
+import interview.guide.infrastructure.file.FileHashService;
 import interview.guide.infrastructure.file.FileStorageService;
 import interview.guide.infrastructure.file.FileValidationService;
+import interview.guide.infrastructure.redis.BloomFilterService;
 import interview.guide.modules.interview.model.ResumeAnalysisResponse;
 import interview.guide.modules.resume.listener.AnalyzeStreamProducer;
 import interview.guide.modules.resume.model.ResumeEntity;
 import interview.guide.modules.resume.repository.ResumeRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,6 +38,9 @@ public class ResumeUploadService {
     private final FileValidationService fileValidationService;
     private final AnalyzeStreamProducer analyzeStreamProducer;
     private final ResumeRepository resumeRepository;
+    private final BloomFilterService bloomFilterService;
+    private final FileHashService fileHashService;
+    private final CurrentUserService currentUserService;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -59,12 +65,19 @@ public class ResumeUploadService {
         String contentType = parseService.detectContentType(file);
         validateContentType(contentType);
 
-        // 3. 检查简历是否已存在（去重）
-        Optional<ResumeEntity> existingResume = persistenceService.findExistingResume(file);
-        if (existingResume.isPresent()) {
-            log.info("简历上传处理完成（重复）: {} - 耗时: {}ms",
-                fileName, System.currentTimeMillis() - startTime);
-            return handleDuplicateResume(existingResume.get());
+        // 3. 布隆过滤器快速去重（避免不必要的数据库查询）
+        String fileHash = fileHashService.calculateHash(file);
+        boolean isDefinitelyNew = !bloomFilterService.mightContain(BloomFilterService.RESUME_HASH_FILTER, fileHash);
+        if (isDefinitelyNew) {
+            log.debug("布隆过滤器判定简历为新文件，跳过数据库查询: hash={}", fileHash);
+        } else {
+            // 布隆过滤器判定"可能存在"，需要数据库确认
+            Optional<ResumeEntity> existingResume = persistenceService.findExistingResumeByHash(fileHash);
+            if (existingResume.isPresent()) {
+                log.info("简历上传处理完成（重复）: {} - 耗时: {}ms",
+                    fileName, System.currentTimeMillis() - startTime);
+                return handleDuplicateResume(existingResume.get());
+            }
         }
 
         // 4. 解析简历文本
@@ -85,6 +98,9 @@ public class ResumeUploadService {
 
         // 6. 保存简历到数据库（状态为 PENDING）
         ResumeEntity savedResume = persistenceService.saveResume(file, resumeText, fileKey, fileUrl);
+
+        // 将新简历的 hash 加入布隆过滤器，后续上传可直接跳过数据库查询
+        bloomFilterService.add(BloomFilterService.RESUME_HASH_FILTER, fileHash);
 
         // 7. 发送分析任务到 Redis Stream（异步处理）
         analyzeStreamProducer.sendAnalyzeTask(savedResume.getId(), resumeText);
@@ -171,7 +187,9 @@ public class ResumeUploadService {
      */
     @Transactional
     public void reanalyze(Long resumeId) {
-        ResumeEntity resume = resumeRepository.findById(resumeId)
+        ResumeEntity resume = resumeRepository.findByIdAndOwnerId(
+            resumeId, currentUserService.requireUserId()
+        )
             .orElseThrow(() -> new BusinessException(ErrorCode.RESUME_NOT_FOUND, "简历不存在"));
 
         log.info("开始重新分析简历: resumeId={}, filename={}", resumeId, resume.getOriginalFilename());

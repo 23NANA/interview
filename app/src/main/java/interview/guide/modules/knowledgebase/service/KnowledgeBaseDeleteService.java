@@ -7,6 +7,7 @@ import interview.guide.modules.knowledgebase.model.KnowledgeBaseEntity;
 import interview.guide.modules.knowledgebase.model.RagChatSessionEntity;
 import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import interview.guide.modules.knowledgebase.repository.RagChatSessionRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class KnowledgeBaseDeleteService {
     private final RagChatSessionRepository sessionRepository;
     private final KnowledgeBaseVectorService vectorService;
     private final FileStorageService storageService;
+    private final CurrentUserService currentUserService;
     
     /**
      * 删除知识库
@@ -35,7 +37,9 @@ public class KnowledgeBaseDeleteService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteKnowledgeBase(Long id) {
         // 1. 获取知识库信息
-        KnowledgeBaseEntity kb = knowledgeBaseRepository.findById(id)
+        KnowledgeBaseEntity kb = knowledgeBaseRepository.findByIdAndOwnerId(
+            id, currentUserService.requireUserId()
+        )
             .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "知识库不存在"));
         
         // 2. 删除所有RAG会话中的知识库关联（必须先删除关联，否则外键约束会阻止删除）
@@ -64,7 +68,7 @@ public class KnowledgeBaseDeleteService {
         }
         
         // 5. 删除知识库记录（在事务中）
-        knowledgeBaseRepository.deleteById(id);
+        knowledgeBaseRepository.delete(kb);
         log.info("知识库已删除: id={}", id);
     }
 }

@@ -50,10 +50,10 @@ public class VoiceInterviewService {
     private final RedissonClient redissonClient;
     private final VoiceInterviewProperties properties;
     private final VoiceEvaluateStreamProducer voiceEvaluateStreamProducer;
+    private final interview.guide.modules.user.service.CurrentUserService currentUserService;
 
     private static final String SESSION_CACHE_KEY_PREFIX = "voice:interview:session:";
     private static final int CACHE_TTL_HOURS = 1;
-    private static final String DEFAULT_USER_ID = "default";
 
     /**
      * Create a new voice interview session
@@ -70,7 +70,7 @@ public class VoiceInterviewService {
             : properties.getLlmProvider();
 
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                .userId(DEFAULT_USER_ID)
+                .userId(currentUserId())
                 .roleType(effectiveSkillId)
                 .skillId(effectiveSkillId)
                 .difficulty(request.getDifficulty() != null ? request.getDifficulty() : InterviewDefaults.DIFFICULTY)
@@ -171,13 +171,17 @@ public class VoiceInterviewService {
         RBucket<VoiceInterviewSessionEntity> bucket = redissonClient.getBucket(cacheKey);
         VoiceInterviewSessionEntity cached = bucket.get();
 
-        if (cached != null) {
+        String userId = currentUserService.getUserId().map(String::valueOf).orElse(null);
+        if (cached != null && (userId == null || userId.equals(cached.getUserId()))) {
             log.debug("Session {} found in cache", sessionId);
             return cached;
         }
 
         // Fallback to database
-        return sessionRepository.findById(sessionId).orElse(null);
+        if (userId == null) {
+            return sessionRepository.findById(sessionId).orElse(null);
+        }
+        return sessionRepository.findByIdAndUserId(sessionId, userId).orElse(null);
     }
 
     /**
@@ -266,6 +270,7 @@ public class VoiceInterviewService {
      */
     public List<VoiceInterviewMessageEntity> getConversationHistory(String sessionId) {
         Long sessionIdLong = parseSessionId(sessionId);
+        requireOwnedSession(sessionIdLong);
         return messageRepository.findBySessionIdOrderBySequenceNumAsc(sessionIdLong);
     }
 
@@ -298,8 +303,7 @@ public class VoiceInterviewService {
     public void pauseSession(String sessionId, String reason) {
         Long sessionIdLong = parseSessionId(sessionId);
 
-        VoiceInterviewSessionEntity session = sessionRepository.findById(sessionIdLong)
-            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在: " + sessionId));
+        VoiceInterviewSessionEntity session = requireOwnedSession(sessionIdLong);
 
         if (session.getStatus() != VoiceInterviewSessionStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.BAD_REQUEST,
@@ -327,8 +331,7 @@ public class VoiceInterviewService {
     public SessionResponseDTO resumeSession(String sessionId) {
         Long sessionIdLong = parseSessionId(sessionId);
 
-        VoiceInterviewSessionEntity session = sessionRepository.findById(sessionIdLong)
-            .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "会话不存在: " + sessionId));
+        VoiceInterviewSessionEntity session = requireOwnedSession(sessionIdLong);
 
         if (session.getStatus() != VoiceInterviewSessionStatus.PAUSED) {
             throw new BusinessException(ErrorCode.BAD_REQUEST,
@@ -357,7 +360,7 @@ public class VoiceInterviewService {
      * @return List of session metadata
      */
     public List<SessionMetaDTO> getAllSessions(String userId, String status) {
-        userId = userId != null ? userId : DEFAULT_USER_ID;
+        userId = currentUserId();
 
         List<VoiceInterviewSessionEntity> sessions;
         if (status != null && !status.isEmpty()) {
@@ -562,13 +565,28 @@ public class VoiceInterviewService {
      */
     @Transactional
     public void deleteSession(Long sessionId) {
-        if (!sessionRepository.existsById(sessionId)) {
-            throw new BusinessException(ErrorCode.VOICE_SESSION_NOT_FOUND, "会话不存在: " + sessionId);
-        }
+        VoiceInterviewSessionEntity session = requireOwnedSession(sessionId);
         evaluationRepository.findBySessionId(sessionId).ifPresent(evaluationRepository::delete);
         messageRepository.deleteBySessionId(sessionId);
-        sessionRepository.deleteById(sessionId);
+        sessionRepository.delete(session);
+        invalidateSessionCache(sessionId);
         log.info("Deleted voice interview session: {}", sessionId);
+    }
+
+    public boolean isOwnedByCurrentUser(Long sessionId) {
+        return sessionRepository.findByIdAndUserId(sessionId, currentUserId()).isPresent();
+    }
+
+    private VoiceInterviewSessionEntity requireOwnedSession(Long sessionId) {
+        return sessionRepository.findByIdAndUserId(sessionId, currentUserId())
+            .orElseThrow(() -> new BusinessException(
+                ErrorCode.VOICE_SESSION_NOT_FOUND,
+                "会话不存在: " + sessionId
+            ));
+    }
+
+    private String currentUserId() {
+        return currentUserService.requireUserId().toString();
     }
 
     /**

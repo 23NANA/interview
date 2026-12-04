@@ -9,11 +9,44 @@ interface Result<T = unknown> {
   data: T;
 }
 
-const baseURL = import.meta.env.PROD ? '' : 'http://localhost:8080';
+// 同源请求：开发环境由 Vite /api 代理转发，生产环境由 Nginx 转发。
+// 不要把 localhost 写死，否则通过局域网 IP 或域名打开时会请求到浏览器所在机器。
+const baseURL = import.meta.env.VITE_API_BASE_URL || '';
 
 const instance: AxiosInstance = axios.create({
   baseURL,
   timeout: 60000,
+  withCredentials: true,
+});
+
+export function readCookie(name: string): string | undefined {
+  const prefix = `${name}=`;
+  return document.cookie
+    .split('; ')
+    .find(cookie => cookie.startsWith(prefix))
+    ?.slice(prefix.length);
+}
+
+let csrfToken: string | undefined;
+
+export function setCsrfToken(token: string | undefined) {
+  csrfToken = token;
+}
+
+export function getCsrfHeader(): Record<string, string> {
+  const token = csrfToken || readCookie('XSRF-TOKEN');
+  return token ? { 'X-XSRF-TOKEN': decodeURIComponent(token) } : {};
+}
+
+instance.interceptors.request.use((config) => {
+  const method = config.method?.toUpperCase();
+  if (method && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const token = csrfToken || readCookie('XSRF-TOKEN');
+    if (token) {
+      config.headers.set('X-XSRF-TOKEN', decodeURIComponent(token));
+    }
+  }
+  return config;
 });
 
 /**

@@ -7,6 +7,8 @@ import type { Difficulty } from './components/UnifiedInterviewModal';
 import type { CategoryDTO } from './api/skill';
 import { Loader2 } from 'lucide-react';
 import { ROUTES } from './constants/routes';
+import ProtectedRoute from './auth/ProtectedRoute';
+import AuthPage from './pages/AuthPage';
 
 // Lazy load components
 const UploadPage = lazy(() => import('./pages/UploadPage'));
@@ -91,6 +93,7 @@ interface InterviewEntryState {
     llmProvider?: string;
     customCategories?: CategoryDTO[];
     jdText?: string;
+    knowledgeBaseIds?: number[];
   };
 }
 
@@ -167,6 +170,9 @@ function App() {
     <BrowserRouter>
       <Suspense fallback={<Loading />}>
         <Routes>
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Layout />}>
             {/* 默认重定向到简历管理页面 */}
             <Route index element={<Navigate to="/history" replace />} />
@@ -212,6 +218,7 @@ function App() {
 
             {/* 问答助手（知识库聊天） */}
             <Route path="knowledgebase/chat" element={<KnowledgeBaseQueryPageWrapper />} />
+          </Route>
           </Route>
 
         </Routes>

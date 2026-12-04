@@ -1,5 +1,6 @@
 package interview.guide.infrastructure.redis;
 
+import interview.guide.common.config.MetricsConfig.CacheHitRatio;
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ import java.util.function.Function;
 public class RedisService {
 
     private final RedissonClient redissonClient;
+    private final CacheHitRatio cacheHitRatio;
 
     // ==================== 基础键值操作 ====================
 
@@ -53,7 +55,13 @@ public class RedisService {
      */
     public <T> T get(String key) {
         RBucket<T> bucket = redissonClient.getBucket(key);
-        return bucket.get();
+        T value = bucket.get();
+        if (value != null) {
+            cacheHitRatio.recordHit();
+        } else {
+            cacheHitRatio.recordMiss();
+        }
+        return value;
     }
 
     /**
@@ -63,10 +71,13 @@ public class RedisService {
         RBucket<T> bucket = redissonClient.getBucket(key);
         T value = bucket.get();
         if (value == null) {
+            cacheHitRatio.recordMiss();
             value = loader.apply(key);
             if (value != null) {
                 bucket.set(value, ttl);
             }
+        } else {
+            cacheHitRatio.recordHit();
         }
         return value;
     }

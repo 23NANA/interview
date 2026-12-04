@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface InterviewScheduleRepository extends JpaRepository<InterviewScheduleEntity, Long> {
@@ -18,6 +19,16 @@ public interface InterviewScheduleRepository extends JpaRepository<InterviewSche
     List<InterviewScheduleEntity> findByStatus(InterviewStatus status);
 
     List<InterviewScheduleEntity> findByInterviewTimeBetween(LocalDateTime start, LocalDateTime end);
+
+    Optional<InterviewScheduleEntity> findByIdAndOwnerId(Long id, Long ownerId);
+
+    List<InterviewScheduleEntity> findAllByOwnerIdOrderByInterviewTimeAsc(Long ownerId);
+
+    List<InterviewScheduleEntity> findByOwnerIdAndStatus(Long ownerId, InterviewStatus status);
+
+    List<InterviewScheduleEntity> findByOwnerIdAndInterviewTimeBetween(
+        Long ownerId, LocalDateTime start, LocalDateTime end
+    );
 
     @Modifying
     @Query("UPDATE InterviewScheduleEntity e SET e.status = :newStatus WHERE e.status = :oldStatus AND e.interviewTime < :cutoff")

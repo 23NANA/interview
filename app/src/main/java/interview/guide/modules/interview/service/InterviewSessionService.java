@@ -5,6 +5,7 @@ import interview.guide.common.ai.LlmProviderRegistry;
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
 import interview.guide.common.model.AsyncTaskStatus;
+import interview.guide.infrastructure.redis.BloomFilterService;
 import interview.guide.infrastructure.redis.InterviewSessionCache;
 import interview.guide.infrastructure.redis.InterviewSessionCache.CachedSession;
 import interview.guide.modules.interview.listener.EvaluateStreamProducer;
@@ -46,6 +47,7 @@ public class InterviewSessionService {
     private final ObjectMapper objectMapper;
     private final EvaluateStreamProducer evaluateStreamProducer;
     private final LlmProviderRegistry llmProviderRegistry;
+    private final BloomFilterService bloomFilterService;
 
     /**
      * 创建新的面试会话
@@ -77,6 +79,8 @@ public class InterviewSessionService {
         // 获取 LLM 客户端
         ChatClient chatClient = llmProviderRegistry.getChatClientOrDefault(request.llmProvider());
 
+        List<Long> knowledgeBaseIds = request.knowledgeBaseIds();
+
         // 基于 Skill 生成面试问题
         List<InterviewQuestionDTO> questions = questionService.generateQuestionsBySkill(
             chatClient,
@@ -86,7 +90,8 @@ public class InterviewSessionService {
             request.questionCount(),
             historicalQuestions,
             request.customCategories(),
-            request.jdText()
+            request.jdText(),
+            knowledgeBaseIds
         );
 
         // 保存到 Redis 缓存
@@ -102,7 +107,7 @@ public class InterviewSessionService {
         // 保存到数据库
         try {
             persistenceService.saveSession(sessionId, request.resumeId(),
-                questions.size(), questions, request.llmProvider(), skillId, difficulty);
+                questions.size(), questions, request.llmProvider(), skillId, difficulty, knowledgeBaseIds);
         } catch (Exception e) {
             log.warn("保存面试会话到数据库失败: {}", e.getMessage());
         }
@@ -121,6 +126,7 @@ public class InterviewSessionService {
      * 获取会话信息（优先从缓存获取，缓存未命中则从数据库恢复）
      */
     public InterviewSessionDTO getSession(String sessionId) {
+        requireOwnedSession(sessionId);
         // 1. 尝试从 Redis 缓存获取
         Optional<CachedSession> cachedOpt = sessionCache.getSession(sessionId);
         if (cachedOpt.isPresent()) {
@@ -140,6 +146,7 @@ public class InterviewSessionService {
      * 查找并恢复未完成的面试会话
      */
     public Optional<InterviewSessionDTO> findUnfinishedSession(Long resumeId) {
+        persistenceService.requireOwnedResume(resumeId);
         try {
             // 1. 先从 Redis 缓存查找
             Optional<String> cachedSessionIdOpt = sessionCache.findUnfinishedSessionId(resumeId);
@@ -430,6 +437,13 @@ public class InterviewSessionService {
      * 获取或恢复会话（优先从缓存获取）
      */
     private CachedSession getOrRestoreSession(String sessionId) {
+        requireOwnedSession(sessionId);
+        // 0. 布隆过滤器快速判断：如果确定不存在，直接返回避免穿透
+        if (bloomFilterService.mightContain(BloomFilterService.SESSION_ID_FILTER, sessionId)) {
+            throw new BusinessException(ErrorCode.INTERVIEW_SESSION_NOT_FOUND,
+                "会话不存在或已被删除: " + sessionId);
+        }
+
         // 1. 尝试从 Redis 缓存获取
         Optional<CachedSession> cachedOpt = sessionCache.getSession(sessionId);
         if (cachedOpt.isPresent()) {
@@ -441,10 +455,18 @@ public class InterviewSessionService {
         // 2. 缓存未命中，从数据库恢复
         CachedSession restoredSession = restoreSessionFromDatabase(sessionId);
         if (restoredSession == null) {
+            // 记录到布隆过滤器，防止后续相同 sessionId 的请求穿透到 DB
+            bloomFilterService.add(BloomFilterService.SESSION_ID_FILTER, sessionId);
             throw new BusinessException(ErrorCode.INTERVIEW_SESSION_NOT_FOUND);
         }
 
         return restoredSession;
+    }
+
+    private void requireOwnedSession(String sessionId) {
+        if (persistenceService.findBySessionId(sessionId).isEmpty()) {
+            throw new BusinessException(ErrorCode.INTERVIEW_SESSION_NOT_FOUND);
+        }
     }
 
     /**

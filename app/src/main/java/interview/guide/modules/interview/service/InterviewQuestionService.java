@@ -75,6 +75,7 @@ public class InterviewQuestionService {
     private final BeanOutputConverter<QuestionListDTO> outputConverter;
     private final StructuredOutputInvoker structuredOutputInvoker;
     private final InterviewSkillService skillService;
+    private final KbSearchService kbSearchService;
     private final ExecutorService questionExecutor;
     private final int followUpCount;
 
@@ -86,10 +87,12 @@ public class InterviewQuestionService {
     public InterviewQuestionService(
             StructuredOutputInvoker structuredOutputInvoker,
             InterviewSkillService skillService,
+            KbSearchService kbSearchService,
             InterviewQuestionProperties properties,
             ResourceLoader resourceLoader) throws IOException {
         this.structuredOutputInvoker = structuredOutputInvoker;
         this.skillService = skillService;
+        this.kbSearchService = kbSearchService;
         this.questionExecutor = Executors.newVirtualThreadPerTaskExecutor();
         this.skillSystemPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionSystemPromptPath());
         this.skillUserPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionUserPromptPath());
@@ -116,7 +119,8 @@ public class InterviewQuestionService {
             int questionCount,
             List<HistoricalQuestion> historicalQuestions,
             List<CategoryDTO> customCategories,
-            String jdText) {
+            String jdText,
+            List<Long> knowledgeBaseIds) {
 
         SkillDTO skill = resolveSkill(skillId, customCategories, jdText);
         String difficultyDesc = resolveDifficulty(difficulty);
@@ -124,7 +128,7 @@ public class InterviewQuestionService {
         boolean hasResume = resumeText != null && !resumeText.isBlank();
         String historicalSection = buildHistoricalSection(historicalQuestions);
         if (!hasResume) {
-            return generateDirectionOnly(chatClient, skill, difficultyDesc, questionCount, historicalSection);
+            return generateDirectionOnly(chatClient, skill, difficultyDesc, questionCount, historicalSection, knowledgeBaseIds);
         }
 
         int resumeCount = Math.max(1, (int) Math.round(questionCount * RESUME_QUESTION_RATIO));
@@ -134,11 +138,11 @@ public class InterviewQuestionService {
             skillId, questionCount, resumeCount, directionCount);
 
         CompletableFuture<List<InterviewQuestionDTO>> resumeFuture = CompletableFuture.supplyAsync(
-            () -> generateResumeQuestions(chatClient, resumeText, resumeCount, skill, difficultyDesc, historicalSection),
+            () -> generateResumeQuestions(chatClient, resumeText, resumeCount, skill, difficultyDesc, historicalSection, knowledgeBaseIds),
             questionExecutor);
 
         CompletableFuture<List<InterviewQuestionDTO>> directionFuture = CompletableFuture.supplyAsync(
-            () -> generateDirectionOnly(chatClient, skill, difficultyDesc, directionCount, historicalSection),
+            () -> generateDirectionOnly(chatClient, skill, difficultyDesc, directionCount, historicalSection, knowledgeBaseIds),
             questionExecutor);
 
         List<InterviewQuestionDTO> resumeQuestions;
@@ -148,7 +152,7 @@ public class InterviewQuestionService {
         } catch (CompletionException e) {
             log.error("简历题生成失败，降级为全方向题", e.getCause());
             directionFuture.cancel(true);
-            return generateDirectionOnly(chatClient, skill, difficultyDesc, questionCount, historicalSection);
+            return generateDirectionOnly(chatClient, skill, difficultyDesc, questionCount, historicalSection, knowledgeBaseIds);
         }
 
         try {
@@ -174,7 +178,8 @@ public class InterviewQuestionService {
 
     private List<InterviewQuestionDTO> generateResumeQuestions(
             ChatClient chatClient, String resumeText, int questionCount,
-            SkillDTO skill, String difficultyDesc, String historicalSection) {
+            SkillDTO skill, String difficultyDesc, String historicalSection,
+            List<Long> knowledgeBaseIds) {
         try {
             Map<String, Object> variables = new HashMap<>();
             variables.put("questionCount", questionCount);
@@ -184,6 +189,10 @@ public class InterviewQuestionService {
             variables.put("difficultyDescription", difficultyDesc);
             variables.put("resumeText", resumeText);
             variables.put("historicalSection", historicalSection);
+
+            // 检索知识库作为参考
+            String referenceSection = buildKbReferenceSection(knowledgeBaseIds, skill);
+            variables.put("referenceSection", referenceSection);
 
             String systemPrompt = resumeSystemPromptTemplate.render() + "\n\n" + outputConverter.getFormat();
             String userPrompt = resumeUserPromptTemplate.render(variables);
@@ -208,7 +217,8 @@ public class InterviewQuestionService {
 
     private List<InterviewQuestionDTO> generateDirectionOnly(
             ChatClient chatClient, SkillDTO skill, String difficultyDesc,
-            int questionCount, String historicalSection) {
+            int questionCount, String historicalSection,
+            List<Long> knowledgeBaseIds) {
         Map<String, Integer> allocation = skillService.calculateAllocation(skill.categories(), questionCount);
         String allocationTable = skillService.buildAllocationDescription(allocation, skill.categories());
 
@@ -226,6 +236,13 @@ public class InterviewQuestionService {
             variables.put("allocationTable", allocationTable);
             variables.put("historicalSection", historicalSection);
             variables.put("referenceSection", skillService.buildReferenceSection(skill, allocation));
+
+            // 追加知识库参考内容
+            String kbContext = buildKbReferenceSection(knowledgeBaseIds, skill);
+            if (!kbContext.isEmpty()) {
+                String existingRef = (String) variables.get("referenceSection");
+                variables.put("referenceSection", existingRef + "\n\n" + kbContext);
+            }
             variables.put("personaSection", buildPersonaSection(skill.persona()));
             variables.put("jdSection", buildJdSection(skill.sourceJd()));
 
@@ -444,5 +461,20 @@ public class InterviewQuestionService {
             return "基于\"" + mainQuestion + "\"，请结合你亲自做过的一个真实场景展开说明。";
         }
         return "基于\"" + mainQuestion + "\"，如果线上出现异常，你会如何定位并给出修复方案？";
+    }
+
+    /**
+     * 按技能分类名检索知识库，返回 Markdown 参考内容。
+     * 检索失败或没有关联 KB 时返回空字符串。
+     */
+    private String buildKbReferenceSection(List<Long> knowledgeBaseIds, SkillDTO skill) {
+        if (knowledgeBaseIds == null || knowledgeBaseIds.isEmpty() || skill == null) {
+            return "";
+        }
+        List<String> queries = skill.categories().stream()
+            .map(c -> c.label() != null && !c.label().isBlank() ? c.label() : c.key())
+            .distinct()
+            .toList();
+        return kbSearchService.searchInterviewContext(knowledgeBaseIds, queries, 4000);
     }
 }

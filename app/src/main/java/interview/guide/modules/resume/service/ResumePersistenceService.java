@@ -9,6 +9,7 @@ import interview.guide.modules.resume.model.ResumeAnalysisEntity;
 import interview.guide.modules.resume.model.ResumeEntity;
 import interview.guide.modules.resume.repository.ResumeAnalysisRepository;
 import interview.guide.modules.resume.repository.ResumeRepository;
+import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,30 +36,37 @@ public class ResumePersistenceService {
     private final ObjectMapper objectMapper;
     private final ResumeMapper resumeMapper;
     private final FileHashService fileHashService;
+    private final CurrentUserService currentUserService;
     
     /**
      * 检查简历是否已存在（基于文件内容hash）
-     * 
+     *
      * @param file 上传的文件
      * @return 如果存在返回已有的简历实体，否则返回空
      */
     public Optional<ResumeEntity> findExistingResume(MultipartFile file) {
         try {
             String fileHash = fileHashService.calculateHash(file);
-            Optional<ResumeEntity> existing = resumeRepository.findByFileHash(fileHash);
-            
-            if (existing.isPresent()) {
-                log.info("检测到重复简历: hash={}", fileHash);
-                ResumeEntity resume = existing.get();
-                resume.incrementAccessCount();
-                resumeRepository.save(resume);
-            }
-            
-            return existing;
+            return findExistingResumeByHash(fileHash);
         } catch (Exception e) {
             log.error("检查简历重复时出错: {}", e.getMessage());
             return Optional.empty();
         }
+    }
+
+    /**
+     * 根据文件 hash 查找已有简历（布隆过滤器命中后的数据库确认）
+     */
+    public Optional<ResumeEntity> findExistingResumeByHash(String fileHash) {
+        Long ownerId = currentUserService.requireUserId();
+        Optional<ResumeEntity> existing = resumeRepository.findByOwnerIdAndFileHash(ownerId, fileHash);
+        if (existing.isPresent()) {
+            log.info("检测到重复简历: hash={}", fileHash);
+            ResumeEntity resume = existing.get();
+            resume.incrementAccessCount();
+            resumeRepository.save(resume);
+        }
+        return existing;
     }
     
     /**
@@ -71,6 +79,7 @@ public class ResumePersistenceService {
             String fileHash = fileHashService.calculateHash(file);
             
             ResumeEntity resume = new ResumeEntity();
+            resume.setOwnerId(currentUserService.requireUserId());
             resume.setFileHash(fileHash);
             resume.setOriginalFilename(file.getOriginalFilename());
             resume.setFileSize(file.getSize());
@@ -132,7 +141,9 @@ public class ResumePersistenceService {
      * 获取所有简历列表
      */
     public List<ResumeEntity> findAllResumes() {
-        return resumeRepository.findAll();
+        return resumeRepository.findAllByOwnerIdOrderByUploadedAtDesc(
+            currentUserService.requireUserId()
+        );
     }
     
     /**
@@ -177,7 +188,7 @@ public class ResumePersistenceService {
      * 根据ID获取简历
      */
     public Optional<ResumeEntity> findById(Long id) {
-        return resumeRepository.findById(id);
+        return resumeRepository.findByIdAndOwnerId(id, currentUserService.requireUserId());
     }
     
     /**
@@ -186,7 +197,7 @@ public class ResumePersistenceService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteResume(Long id) {
-        Optional<ResumeEntity> resumeOpt = resumeRepository.findById(id);
+        Optional<ResumeEntity> resumeOpt = findById(id);
         if (resumeOpt.isEmpty()) {
             throw new BusinessException(ErrorCode.RESUME_NOT_FOUND);
         }
