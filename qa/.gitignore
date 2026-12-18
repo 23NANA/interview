@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.xml
+
+logs/
+reports/
+docker-account.json
+day8-account.json
+day8-*-account.json
+day9-account.json

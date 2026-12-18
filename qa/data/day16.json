@@ -1,0 +1,177 @@
+[
+  {
+    "n": 1,
+    "docs": [
+      "DOC01",
+      "DOC03",
+      "DOC05"
+    ],
+    "context": "\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 2,
+    "docs": [
+      "DOC01",
+      "DOC03",
+      "DOC05"
+    ],
+    "context": "\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 3,
+    "docs": [
+      "DOC02",
+      "DOC06",
+      "DOC04"
+    ],
+    "context": "\nDOC02 Atlas region: west. Atlas replicas: three.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n"
+  },
+  {
+    "n": 4,
+    "docs": [
+      "DOC02",
+      "DOC06",
+      "DOC04"
+    ],
+    "context": "\nDOC02 Atlas region: west. Atlas replicas: three.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n"
+  },
+  {
+    "n": 5,
+    "docs": [
+      "DOC03",
+      "DOC04",
+      "DOC01"
+    ],
+    "context": "\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n"
+  },
+  {
+    "n": 6,
+    "docs": [
+      "DOC03",
+      "DOC04",
+      "DOC01"
+    ],
+    "context": "\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n"
+  },
+  {
+    "n": 7,
+    "docs": [
+      "DOC04",
+      "DOC03",
+      "DOC06"
+    ],
+    "context": "\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n"
+  },
+  {
+    "n": 8,
+    "docs": [
+      "DOC04",
+      "DOC03",
+      "DOC06"
+    ],
+    "context": "\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n"
+  },
+  {
+    "n": 9,
+    "docs": [
+      "DOC05",
+      "DOC03",
+      "DOC06"
+    ],
+    "context": "\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n"
+  },
+  {
+    "n": 10,
+    "docs": [
+      "DOC05",
+      "DOC03",
+      "DOC06"
+    ],
+    "context": "\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n"
+  },
+  {
+    "n": 11,
+    "docs": [
+      "DOC06",
+      "DOC04",
+      "DOC05"
+    ],
+    "context": "\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 12,
+    "docs": [
+      "DOC06",
+      "DOC04",
+      "DOC05"
+    ],
+    "context": "\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 13,
+    "docs": [
+      "DOC01",
+      "DOC02",
+      "DOC03"
+    ],
+    "context": "\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n\n---\n\nDOC02 Atlas region: west. Atlas replicas: three.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n"
+  },
+  {
+    "n": 14,
+    "docs": [
+      "DOC03",
+      "DOC04",
+      "DOC06"
+    ],
+    "context": "\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n\n---\n\nDOC06 Cedar region: east. Cedar replicas: four.\n"
+  },
+  {
+    "n": 15,
+    "docs": [
+      "DOC06",
+      "DOC05",
+      "DOC03"
+    ],
+    "context": "\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n\n---\n\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n"
+  },
+  {
+    "n": 16,
+    "docs": [
+      "DOC06",
+      "DOC01",
+      "DOC05"
+    ],
+    "context": "\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 17,
+    "docs": [
+      "DOC01",
+      "DOC02"
+    ],
+    "context": "\nDOC01 Atlas retention: 14days. Atlas quota: 80GB.\n\n---\n\nDOC02 Atlas region: west. Atlas replicas: three.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 18,
+    "docs": [
+      "DOC03",
+      "DOC04"
+    ],
+    "context": "\nDOC03 Boreal retention: 90days. Boreal quota: 12GB.\n\n---\n\nDOC04 Boreal region: north. Boreal replicas: two.\n"
+  },
+  {
+    "n": 19,
+    "docs": [
+      "DOC06",
+      "DOC05"
+    ],
+    "context": "\nDOC06 Cedar region: east. Cedar replicas: four.\n\n---\n\nDOC05 Cedar retention: 30days. Cedar quota: 64GB.\nExperience: automated API tests with Python and SQL.\n"
+  },
+  {
+    "n": 20,
+    "docs": [
+      "DOC04"
+    ],
+    "context": "\nDOC04 Boreal region: north. Boreal replicas: two.\n"
+  }
+]

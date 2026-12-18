@@ -64,6 +64,18 @@ public class ResumeEntity {
     @Column(length = 20)
     private AsyncTaskStatus analyzeStatus = AsyncTaskStatus.PENDING;
 
+    // 首次分析与旧版消息均使用空标识，主动重评分配新的任务标识。
+    @Column(length = 36)
+    private String analysisRun;
+
+    public String getAnalysisRun() {
+        return analysisRun == null ? "" : analysisRun;
+    }
+
+    public void setAnalysisRun(String analysisRun) {
+        this.analysisRun = analysisRun;
+    }
+
     // 分析错误信息（失败时记录）
     @Column(length = 500)
     private String analyzeError;

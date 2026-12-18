@@ -2,6 +2,8 @@ package interview.guide.modules.knowledgebase.service;
 
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
+import interview.guide.modules.knowledgebase.model.VectorStatus;
+import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import interview.guide.modules.knowledgebase.repository.VectorRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
@@ -31,7 +33,11 @@ public class KnowledgeBaseVectorService {
     private final VectorStore vectorStore;
     private final TextSplitter textSplitter;
     private final VectorRepository vectorRepository;
-    public KnowledgeBaseVectorService(VectorStore vectorStore, VectorRepository vectorRepository) {
+    private final KnowledgeBaseRepository knowledgeBaseRepository;
+
+    public KnowledgeBaseVectorService(VectorStore vectorStore, VectorRepository vectorRepository,
+                                      KnowledgeBaseRepository knowledgeBaseRepository) {
+        this.knowledgeBaseRepository = knowledgeBaseRepository;
         this.vectorStore = vectorStore;
         this.vectorRepository = vectorRepository;
         // 使用 TokenTextSplitter 默认配置，每个 chunk 约 800 tokens，基于标点边界切分（无重叠）
@@ -71,6 +77,11 @@ public class KnowledgeBaseVectorService {
                 log.debug("处理第 {}/{} 批: chunks {}-{}", i + 1, batchCount, start + 1, end);
                 vectorStore.add(batch);
             }
+            // 全部批次成功后，在当前事务中覆盖旧计数并提交完成状态。
+            var kb = knowledgeBaseRepository.getReferenceById(knowledgeBaseId);
+            kb.setChunkCount(totalChunks);
+            kb.setVectorError(null);
+            kb.setVectorStatus(VectorStatus.COMPLETED);
             log.info("知识库向量化完成: kbId={}, chunks={}, batches={}",
                     knowledgeBaseId, totalChunks, batchCount);
         } catch (Exception e) {
@@ -89,8 +100,8 @@ public class KnowledgeBaseVectorService {
      * @return 相关文档列表
      */
     public List<Document> similaritySearch(String query, List<Long> knowledgeBaseIds, int topK, double minScore) {
-        log.info("向量相似度搜索: query={}, kbIds={}, topK={}, minScore={}",
-            query, knowledgeBaseIds, topK, minScore);
+        log.info("向量相似度搜索: kbIds={}, topK={}, minScore={}",
+            knowledgeBaseIds, topK, minScore);
         
         try {
             SearchRequest.Builder builder = SearchRequest.builder()
@@ -119,7 +130,7 @@ public class KnowledgeBaseVectorService {
             return limitedResults;
             
         } catch (Exception e) {
-            log.warn("向量搜索前置过滤失败，回退到本地过滤: {}", e.getMessage());
+            log.warn("向量搜索前置过滤失败，回退到本地过滤: type={}", e.getClass().getName());
             return similaritySearchFallback(query, knowledgeBaseIds, topK, minScore);
         }
     }
@@ -152,9 +163,9 @@ public class KnowledgeBaseVectorService {
             log.info("回退检索完成: 找到 {} 个相关文档", results.size());
             return results;
         } catch (Exception e) {
-            log.error("向量搜索失败: {}", e.getMessage(), e);
+            log.error("向量搜索失败: type={}", e.getClass().getName());
             throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_QUERY_FAILED,
-                "向量搜索失败: " + e.getMessage());
+                "向量搜索失败，请稍后重试。");
         }
     }
 

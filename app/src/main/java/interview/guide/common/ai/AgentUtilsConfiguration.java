@@ -38,9 +38,11 @@ public class AgentUtilsConfiguration {
 
         log.info("AgentUtils SkillsTool 已启用，skillsRoot={}, configured={}", normalizedSkillsRoot, configuredSkillsRoot);
 
-        return SkillsTool.builder()
+        ToolCallback delegate = SkillsTool.builder()
             .addSkillsResource(skillsRootResource)
             .build();
+        return new ValidatedSkillCallback(delegate, name -> resourceLoader
+                .getResource(normalizedSkillsRoot + "/" + name + "/SKILL.md").exists());
     }
 
     private String normalizeSkillsRoot(String raw) {

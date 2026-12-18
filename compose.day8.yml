@@ -1,0 +1,21 @@
+name: interview-day8
+services:
+  model:
+    image: python:3.12-slim
+    entrypoint: ["python", "-u", "/stub.py"]
+    volumes:
+      - ./qa/fixtures/model_stub.py:/stub.py:ro
+  app:
+    depends_on:
+      model: {condition: service_started}
+    ports: !override ["127.0.0.1:${QA_DAY8_APP_PORT:-18080}:8080"]
+    environment:
+      AI_BAILIAN_API_KEY: "fixture-only"
+      AI_MODEL: "qa-fixture"
+      SPRING_AI_OPENAI_BASE_URL: http://model:8080
+      APP_AI_PROVIDERS_DASHSCOPE_BASEURL: http://model:8080
+      APP_AI_PROVIDERS_DASHSCOPE_MODEL: "qa-fixture"
+      APP_AI_PROVIDERS_DASHSCOPE_APIKEY: "fixture-only"
+      APP_INTERVIEW_FOLLOW_UP_COUNT: "0"
+  frontend:
+    ports: !override ["127.0.0.1:${QA_DAY8_PORT:-18081}:80"]

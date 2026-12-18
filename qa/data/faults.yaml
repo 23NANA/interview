@@ -1,0 +1,12 @@
+- {id: normal, events: [ok], retries: [0], state: COMPLETED}
+- {id: rate, events: ["429", ok], retries: [0], state: COMPLETED}
+- {id: server, events: ["500", ok], retries: [0], state: COMPLETED}
+- {id: invalid, events: [invalid, ok], retries: [0], state: COMPLETED}
+- {id: slow, events: [delay, ok], retries: [0], state: COMPLETED}
+- {id: write, events: [db-reject, ok], retries: [0, 1], state: COMPLETED}
+- {id: unwritable, events: [db-reject, db-reject, db-reject, db-reject], retries: [0, 1, 2, 3], state: FAILED}
+# Spring AI 2.0.0-M4 将 max-attempts=1 映射到 maxRetries(1)，500 每轮最多两次。
+- {id: down, events: ["500", "500", "500", "500"], retries: [0], state: FAILED}
+- {id: limited, events: ["429", "429"], retries: [0], state: FAILED}
+- {id: arrearage, events: ["400", "400"], retries: [0], state: FAILED}
+- {id: broken, events: [invalid, invalid], retries: [0], state: FAILED}

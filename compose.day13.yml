@@ -1,0 +1,15 @@
+name: interview-day13
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: qa
+      POSTGRES_PASSWORD: ${QA_DB_PASSWORD:?missing QA_DB_PASSWORD}
+    ports: ["127.0.0.1:25432:5432"]
+    volumes: ["history:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "qa"]
+      interval: 2s
+      retries: 30
+volumes:
+  history:

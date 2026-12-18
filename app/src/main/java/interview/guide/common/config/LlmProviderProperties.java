@@ -26,7 +26,7 @@ public class LlmProviderProperties {
 
         // ToolCallAdvisor
         private boolean toolCallEnabled = true;
-        private boolean toolCallConversationHistoryEnabled = false;
+        private boolean toolCallConversationHistoryEnabled = true;
         private boolean streamToolCallResponses = false;
 
         // MessageChatMemoryAdvisor（默认关闭，避免会话串扰）

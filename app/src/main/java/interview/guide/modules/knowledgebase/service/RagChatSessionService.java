@@ -67,7 +67,7 @@ public class RagChatSessionService {
 
         session = sessionRepository.save(session);
 
-        log.info("创建 RAG 聊天会话: id={}, title={}", session.getId(), session.getTitle());
+        log.info("创建 RAG 聊天会话: id={}", session.getId());
 
         return ragChatMapper.toSessionDTO(session);
     }
@@ -189,7 +189,7 @@ public class RagChatSessionService {
         session.setTitle(title);
         sessionRepository.save(session);
 
-        log.info("更新会话标题: sessionId={}, title={}", sessionId, title);
+        log.info("更新会话标题: sessionId={}", sessionId);
     }
 
     /**

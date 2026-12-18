@@ -9,28 +9,49 @@ import interview.guide.modules.voiceinterview.service.VoiceInterviewService;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
+import org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+import org.redisson.api.RedissonClient;
+import org.redisson.api.RBucket;
+import interview.guide.modules.user.service.CurrentUserService;
+import interview.guide.modules.voiceinterview.listener.VoiceEvaluateStreamProducer;
+import static org.mockito.Mockito.*;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Voice Interview Integration Test
- *
- * <p>End-to-end testing of the voice interview feature:
- * <ul>
- *   <li>Session creation via REST API</li>
- *   <li>Session lifecycle management</li>
- *   <li>Phase transition logic</li>
- *   <li>Database persistence</li>
- *   <li>Configuration validation</li>
- * </ul>
- */
-@SpringBootTest
+// Real voice service and JPA repositories with isolated H2 storage.
+@SpringBootTest(classes = VoiceInterviewIntegrationTest.PersistenceConfig.class,
+        properties = "spring.datasource.url=jdbc:h2:mem:voice_test;DB_CLOSE_DELAY=-1")
+@Transactional
 @ActiveProfiles("test")
 @DisplayName("语音面试集成测试")
 class VoiceInterviewIntegrationTest {
+    @Configuration(proxyBeanMethods = false)
+    @EnableConfigurationProperties(VoiceInterviewProperties.class)
+    @ImportAutoConfiguration({DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class,
+            TransactionAutoConfiguration.class})
+    @EntityScan(basePackageClasses = VoiceInterviewSessionEntity.class)
+    @EnableJpaRepositories(basePackageClasses = VoiceInterviewSessionRepository.class)
+    @Import(VoiceInterviewService.class)
+    static class PersistenceConfig {}
+
+    @MockitoBean CurrentUserService user;
+    @MockitoBean RedissonClient redis;
+    @MockitoBean RBucket<Object> cache;
+    @MockitoBean VoiceEvaluateStreamProducer producer;
+
 
     @Autowired
     private VoiceInterviewService voiceInterviewService;
@@ -43,8 +64,9 @@ class VoiceInterviewIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // Clean up database
-        sessionRepository.deleteAll();
+        when(user.requireUserId()).thenReturn(7L);
+        when(user.getUserId()).thenReturn(java.util.Optional.of(7L));
+        when(redis.getBucket(anyString())).thenReturn(cache);
     }
 
     @Nested
@@ -56,7 +78,7 @@ class VoiceInterviewIntegrationTest {
         void testCompleteInterviewFlow() {
             // Step 1: Create session
             CreateSessionRequest createRequest = CreateSessionRequest.builder()
-                .roleType("ali-p8")
+                .skillId("ali-backend")
                 .introEnabled(true)
                 .techEnabled(true)
                 .projectEnabled(true)
@@ -68,7 +90,7 @@ class VoiceInterviewIntegrationTest {
 
             assertNotNull(sessionResponse);
             assertNotNull(sessionResponse.getSessionId());
-            assertEquals("ali-p8", sessionResponse.getRoleType());
+            assertEquals("ali-backend", sessionResponse.getRoleType());
             assertEquals("INTRO", sessionResponse.getCurrentPhase());
             assertEquals("IN_PROGRESS", sessionResponse.getStatus());
 
@@ -77,7 +99,7 @@ class VoiceInterviewIntegrationTest {
             // Verify session was saved to database
             VoiceInterviewSessionEntity savedSession = sessionRepository.findById(sessionId).orElse(null);
             assertNotNull(savedSession);
-            assertEquals("ali-p8", savedSession.getRoleType());
+            assertEquals("ali-backend", savedSession.getRoleType());
 
             // Step 2: Test phase transition logic
             LocalDateTime phaseStartTime = LocalDateTime.now();
@@ -103,7 +125,7 @@ class VoiceInterviewIntegrationTest {
         void testPhaseTransition() {
             // Create session with INTRO and TECH phases
             CreateSessionRequest request = CreateSessionRequest.builder()
-                .roleType("byteance-algo")
+                .skillId("bytedance-backend")
                 .introEnabled(true)
                 .techEnabled(true)
                 .projectEnabled(false)
@@ -135,7 +157,7 @@ class VoiceInterviewIntegrationTest {
         @DisplayName("会话持久化 - 数据库存储和检索")
         void testSessionPersistence() {
             CreateSessionRequest request = CreateSessionRequest.builder()
-                .roleType("tencent-backend")
+                .skillId("java-backend-tencent")
                 .introEnabled(true)
                 .plannedDuration(25)
                 .build();
@@ -147,7 +169,7 @@ class VoiceInterviewIntegrationTest {
             VoiceInterviewSessionEntity dbSession = sessionRepository.findById(sessionId).orElse(null);
             assertNotNull(dbSession);
             assertEquals(sessionId, dbSession.getId());
-            assertEquals("tencent-backend", dbSession.getRoleType());
+            assertEquals("java-backend-tencent", dbSession.getRoleType());
 
             // Verify we can retrieve the session
             VoiceInterviewSessionEntity retrievedSession = sessionRepository.findById(sessionId).orElse(null);
@@ -159,7 +181,7 @@ class VoiceInterviewIntegrationTest {
         @DisplayName("多阶段会话 - 验证所有阶段都能正确初始化")
         void testMultiPhaseSession() {
             CreateSessionRequest request = CreateSessionRequest.builder()
-                .roleType("ali-p8")
+                .skillId("ali-backend")
                 .introEnabled(true)
                 .techEnabled(true)
                 .projectEnabled(true)
@@ -217,7 +239,7 @@ class VoiceInterviewIntegrationTest {
         void testEmptyConfiguration() {
             // Create session with minimal configuration
             CreateSessionRequest request = CreateSessionRequest.builder()
-                .roleType("ali-p8")
+                .skillId("ali-backend")
                 .build();
 
             SessionResponseDTO sessionResponse = voiceInterviewService.createSession(request);
@@ -229,11 +251,11 @@ class VoiceInterviewIntegrationTest {
         @Test
         @DisplayName("处理不同角色类型")
         void testDifferentRoleTypes() {
-            String[] roleTypes = {"ali-p8", "byteance-algo", "tencent-backend"};
+            String[] roleTypes = {"ali-backend", "bytedance-backend", "java-backend-tencent"};
 
             for (String roleType : roleTypes) {
                 CreateSessionRequest request = CreateSessionRequest.builder()
-                    .roleType(roleType)
+                    .skillId(roleType)
                     .plannedDuration(30)
                     .build();
 
@@ -312,9 +334,4 @@ class VoiceInterviewIntegrationTest {
         }
     }
 
-    @AfterEach
-    void tearDown() {
-        // Clean up test data
-        sessionRepository.deleteAll();
-    }
 }

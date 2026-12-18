@@ -15,11 +15,14 @@ import interview.guide.modules.resume.repository.ResumeRepository;
 import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * 简历上传服务
@@ -97,7 +100,26 @@ public class ResumeUploadService {
             fileKey, System.currentTimeMillis() - storageStart);
 
         // 6. 保存简历到数据库（状态为 PENDING）
-        ResumeEntity savedResume = persistenceService.saveResume(file, resumeText, fileKey, fileUrl);
+        ResumeEntity savedResume;
+        try {
+            savedResume = persistenceService.saveResume(file, resumeText, fileKey, fileUrl);
+        } catch (DataIntegrityViolationException conflict) {
+            // 两个首传可能同时通过查重。只复用相同用户和文件的已提交记录。
+            if (conflict.getCause() instanceof ConstraintViolationException violation
+                    && "uk_resume_owner_hash".equals(violation.getConstraintName())) {
+                Optional<ResumeEntity> winner = resumeRepository.findByOwnerIdAndFileHash(
+                        currentUserService.requireUserId(), fileHash);
+                if (winner.isPresent()) {
+                    ResumeEntity existing = winner.get();
+                    if (!fileKey.equals(existing.getStorageKey())) {
+                        storageService.deleteResume(fileKey);
+                    }
+                    return handleDuplicateResume(existing);
+                }
+            }
+            log.error("保存简历违反数据库约束", conflict);
+            throw new BusinessException(ErrorCode.RESUME_UPLOAD_FAILED, "保存简历失败");
+        }
 
         // 将新简历的 hash 加入布隆过滤器，后续上传可直接跳过数据库查询
         bloomFilterService.add(BloomFilterService.RESUME_HASH_FILTER, fileHash);
@@ -207,11 +229,13 @@ public class ResumeUploadService {
 
         // 更新状态为 PENDING
         resume.setAnalyzeStatus(AsyncTaskStatus.PENDING);
+        resume.setAnalysisRun(UUID.randomUUID().toString());
         resume.setAnalyzeError(null);
-        resumeRepository.save(resume);
+        // 先持有行锁，消费者读取新任务时等待本事务提交。
+        resumeRepository.saveAndFlush(resume);
 
         // 发送分析任务到 Stream
-        analyzeStreamProducer.sendAnalyzeTask(resumeId, resumeText);
+        analyzeStreamProducer.sendAnalyzeTask(resumeId, resumeText, resume.getAnalysisRun());
 
         log.info("重新分析任务已发送: resumeId={}", resumeId);
     }

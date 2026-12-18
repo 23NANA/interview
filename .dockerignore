@@ -37,6 +37,7 @@ yarn.lock
 
 # Environment & Secrets
 .env
+qa/
 .env.*
 !.env.example
 

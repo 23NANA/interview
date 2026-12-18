@@ -1,0 +1,11 @@
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    app.sourceSets.test.java.setIncludes(['**/ResumeScoreContractTest.java'] as Set)
+    app.tasks.named('test') {
+        outputs.upToDateWhen { false }
+        reports.junitXml.outputLocation.set(app.layout.buildDirectory.dir('llm03/xml'))
+        reports.html.outputLocation.set(app.layout.buildDirectory.dir('llm03/html'))
+        reports.junitXml.includeSystemOutLog = false
+        reports.junitXml.includeSystemErrLog = false
+    }
+}

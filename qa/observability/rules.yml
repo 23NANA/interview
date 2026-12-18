@@ -1,0 +1,11 @@
+groups:
+  - name: day19
+    rules:
+      - alert: VectorBacklog
+        expr: rag_stream_lag + rag_stream_pending > 0
+        for: 2s
+      - alert: ModelFailure
+        expr: increase(rag_calls_total{stage="model",status="error"}[15s]) > 0
+      - alert: MonitorUnavailable
+        expr: up{job="day19"} == 0 or rag_stream_available == 0
+        for: 30s

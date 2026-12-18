@@ -105,8 +105,7 @@ public class RagChatController {
             @PathVariable Long sessionId,
             @Valid @RequestBody SendMessageRequest request) {
 
-        log.info("收到 RAG 聊天流式请求: sessionId={}, question={}, 线程: {} (虚拟线程: {})",
-            sessionId, request.question(), Thread.currentThread(), Thread.currentThread().isVirtual());
+        log.info("收到 RAG 聊天流式请求: sessionId={}", sessionId);
 
         // 1. 准备消息（保存用户消息，创建 AI 消息占位）
         Long messageId = sessionService.prepareStreamMessage(sessionId, request.question());
@@ -114,7 +113,8 @@ public class RagChatController {
         // 2. 获取流式响应
         StringBuilder fullContent = new StringBuilder();
 
-        return sessionService.getStreamAnswer(sessionId, request.question())
+        return Flux.defer(() -> sessionService.getStreamAnswer(sessionId, request.question()))
+            .onErrorResume(e -> Flux.just(streamFailure(e)))
             .doOnNext(fullContent::append)
             // 使用 ServerSentEvent 包装，转义换行符避免破坏 SSE 格式
             .map(chunk -> ServerSentEvent.<String>builder()
@@ -125,13 +125,12 @@ public class RagChatController {
                 sessionService.completeStreamMessage(messageId, fullContent.toString());
                 log.info("RAG 聊天流式完成: sessionId={}, messageId={}", sessionId, messageId);
             })
-            .doOnError(e -> {
-                // 错误时也保存已接收的内容
-                String content = !fullContent.isEmpty()
-                    ? fullContent.toString()
-                    : "【错误】回答生成失败：" + e.getMessage();
-                sessionService.completeStreamMessage(messageId, content);
-                log.error("RAG 聊天流式错误: sessionId={}", sessionId, e);
-            });
+            .onErrorResume(e -> Flux.just(ServerSentEvent.<String>builder().data(streamFailure(e)).build()));
+    }
+
+    private static String streamFailure(Throwable error) {
+        var reference = java.util.UUID.randomUUID();
+        log.error("RAG 聊天流式错误: ref={}, type={}", reference, error.getClass().getName());
+        return "【错误】回答生成失败，请稍后重试。错误编号：" + reference;
     }
 }

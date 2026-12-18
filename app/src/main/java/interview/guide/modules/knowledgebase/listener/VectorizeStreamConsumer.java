@@ -3,6 +3,8 @@ package interview.guide.modules.knowledgebase.listener;
 import interview.guide.common.async.AbstractStreamConsumer;
 import interview.guide.common.constant.AsyncTaskStreamConstants;
 import interview.guide.infrastructure.redis.RedisService;
+import interview.guide.modules.knowledgebase.RagTrace;
+import org.slf4j.MDC;
 import interview.guide.modules.knowledgebase.model.VectorStatus;
 import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import interview.guide.modules.knowledgebase.service.KnowledgeBaseVectorService;
@@ -33,7 +35,7 @@ public class VectorizeStreamConsumer extends AbstractStreamConsumer<VectorizeStr
         this.knowledgeBaseRepository = knowledgeBaseRepository;
     }
 
-    record VectorizePayload(Long kbId, String content) {}
+    record VectorizePayload(Long kbId, String content, String trace) {}
 
     @Override
     protected String taskDisplayName() {
@@ -68,7 +70,7 @@ public class VectorizeStreamConsumer extends AbstractStreamConsumer<VectorizeStr
             log.warn("消息格式错误，跳过: messageId={}", messageId);
             return null;
         }
-        return new VectorizePayload(Long.parseLong(kbIdStr), content);
+        return new VectorizePayload(Long.parseLong(kbIdStr), content, RagTrace.id(data.get(RagTrace.KEY)));
     }
 
     @Override
@@ -83,12 +85,21 @@ public class VectorizeStreamConsumer extends AbstractStreamConsumer<VectorizeStr
 
     @Override
     protected void processBusiness(VectorizePayload payload) {
-        vectorService.vectorizeAndStore(payload.kbId(), payload.content());
+        try (var ignored = MDC.putCloseable(RagTrace.KEY, payload.trace())) {
+            long start = System.nanoTime();
+            boolean success = false;
+            try {
+                vectorService.vectorizeAndStore(payload.kbId(), payload.content());
+                success = true;
+            } finally {
+                RagTrace.record("vectorize", start, success, null);
+            }
+        }
     }
 
     @Override
     protected void markCompleted(VectorizePayload payload) {
-        updateVectorStatus(payload.kbId(), VectorStatus.COMPLETED, null);
+        // vectorizeAndStore 已在写入向量的事务中同步提交分块数和完成状态。
     }
 
     @Override
@@ -102,6 +113,7 @@ public class VectorizeStreamConsumer extends AbstractStreamConsumer<VectorizeStr
         String content = payload.content();
         try {
             Map<String, String> message = Map.of(
+                RagTrace.KEY, payload.trace(),
                 AsyncTaskStreamConstants.FIELD_KB_ID, kbId.toString(),
                 AsyncTaskStreamConstants.FIELD_CONTENT, content,
                 AsyncTaskStreamConstants.FIELD_RETRY_COUNT, String.valueOf(retryCount)

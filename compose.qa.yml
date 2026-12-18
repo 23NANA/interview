@@ -1,0 +1,84 @@
+name: interview-qa
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: interview_guide
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "interview_guide"]
+      interval: 3s
+      retries: 30
+  redis:
+    image: redis:7
+    volumes:
+      - cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+  minio:
+    image: minio/minio
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${APP_STORAGE_ACCESS_KEY:?Set APP_STORAGE_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${APP_STORAGE_SECRET_KEY:?Set APP_STORAGE_SECRET_KEY}
+    volumes:
+      - objects:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 3s
+      retries: 30
+  storage:
+    image: minio/mc
+    depends_on:
+      minio: {condition: service_healthy}
+    environment:
+      ACCESS: ${APP_STORAGE_ACCESS_KEY}
+      SECRET: ${APP_STORAGE_SECRET_KEY}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set qa http://minio:9000 "$$ACCESS" "$$SECRET"
+        mc mb --ignore-existing qa/interview-guide
+        mc anonymous set none qa/interview-guide
+        exec sleep infinity
+    healthcheck:
+      test: ["CMD", "mc", "stat", "qa/interview-guide"]
+      interval: 3s
+      retries: 20
+  app:
+    image: ${QA_JRE_IMAGE:-eclipse-temurin:21-jre}
+    volumes:
+      - ${QA_APP_JAR:-./app/build/libs/app-0.0.1-SNAPSHOT.jar}:/opt/app.jar:ro
+    entrypoint: ["java", "-jar", "/opt/app.jar"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      storage: {condition: service_healthy}
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      APP_STORAGE_ENDPOINT: http://minio:9000
+      APP_STORAGE_ACCESS_KEY: ${APP_STORAGE_ACCESS_KEY}
+      APP_STORAGE_SECRET_KEY: ${APP_STORAGE_SECRET_KEY}
+      APP_STORAGE_BUCKET: interview-guide
+      APP_STORAGE_REGION: us-east-1
+      AI_BAILIAN_API_KEY: ${AI_BAILIAN_API_KEY:?Set AI_BAILIAN_API_KEY}
+      AI_MODEL: ${AI_MODEL:-qwen-plus}
+    ports: ["127.0.0.1:8080:8080"]
+  frontend:
+    image: nginx:alpine
+    depends_on: [app]
+    ports: ["127.0.0.1:8081:80"]
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  pg:
+  cache:
+  objects:

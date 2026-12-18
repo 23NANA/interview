@@ -20,7 +20,7 @@ public class AnalyzeStreamProducer extends AbstractStreamProducer<AnalyzeStreamP
 
     private final ResumeRepository resumeRepository;
 
-    record AnalyzeTaskPayload(Long resumeId, String content) {}
+    record AnalyzeTaskPayload(Long resumeId, String content, String run) {}
 
     public AnalyzeStreamProducer(RedisService redisService, ResumeRepository resumeRepository) {
         super(redisService);
@@ -34,7 +34,11 @@ public class AnalyzeStreamProducer extends AbstractStreamProducer<AnalyzeStreamP
      * @param content  简历内容
      */
     public void sendAnalyzeTask(Long resumeId, String content) {
-        sendTask(new AnalyzeTaskPayload(resumeId, content));
+        sendAnalyzeTask(resumeId, content, "");
+    }
+
+    public void sendAnalyzeTask(Long resumeId, String content, String run) {
+        sendTask(new AnalyzeTaskPayload(resumeId, content, run));
     }
 
     @Override
@@ -52,6 +56,7 @@ public class AnalyzeStreamProducer extends AbstractStreamProducer<AnalyzeStreamP
         return Map.of(
             AsyncTaskStreamConstants.FIELD_RESUME_ID, payload.resumeId().toString(),
             AsyncTaskStreamConstants.FIELD_CONTENT, payload.content(),
+            "analysisRun", payload.run(),
             AsyncTaskStreamConstants.FIELD_RETRY_COUNT, "0"
         );
     }

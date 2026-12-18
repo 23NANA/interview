@@ -2,6 +2,7 @@ package interview.guide.modules.resume.service;
 
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
+import interview.guide.common.model.AsyncTaskStatus;
 import interview.guide.infrastructure.file.FileHashService;
 import interview.guide.infrastructure.mapper.ResumeMapper;
 import interview.guide.modules.interview.model.ResumeAnalysisResponse;
@@ -12,6 +13,7 @@ import interview.guide.modules.resume.repository.ResumeRepository;
 import interview.guide.modules.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -88,10 +90,13 @@ public class ResumePersistenceService {
             resume.setStorageUrl(storageUrl);
             resume.setResumeText(resumeText);
             
-            ResumeEntity saved = resumeRepository.save(resume);
+            ResumeEntity saved = resumeRepository.saveAndFlush(resume);
             log.info("简历已保存: id={}, hash={}", saved.getId(), fileHash);
             
             return saved;
+        } catch (DataIntegrityViolationException conflict) {
+            // 让上传服务在本事务回滚之后处理并发首传冲突。
+            throw conflict;
         } catch (Exception e) {
             log.error("保存简历失败: {}", e.getMessage(), e);
             throw new BusinessException(ErrorCode.RESUME_UPLOAD_FAILED, "保存简历失败");
@@ -101,8 +106,29 @@ public class ResumePersistenceService {
     /**
      * 保存简历评测结果
      */
-    @Transactional(rollbackFor = Exception.class)
-    public ResumeAnalysisEntity saveAnalysis(ResumeEntity resume, ResumeAnalysisResponse analysis) {
+    @Transactional
+    public boolean transitionAnalysis(Long id, String run, AsyncTaskStatus target,
+                                      String error, ResumeAnalysisResponse result) {
+        ResumeEntity resume = resumeRepository.findLockedById(id).orElse(null);
+        if (resume == null || !run.equals(resume.getAnalysisRun())
+                || resume.getAnalyzeStatus() == AsyncTaskStatus.COMPLETED
+                || resume.getAnalyzeStatus() == AsyncTaskStatus.FAILED) {
+            return false;
+        }
+        // 行锁只覆盖短事务。结果和完成状态同时提交，ACK 失败后可安全重放。
+        if (target == AsyncTaskStatus.COMPLETED) {
+            ResumeScoreContract.validate(result.overallScore(), result.scoreDetail(), result.suggestions());
+            if (result.overallScore() != ResumeScoreContract.total(result.scoreDetail())) {
+                throw new IllegalArgumentException("overallScore differs from scoreDetail sum");
+            }
+            saveAnalysis(resume, result);
+        }
+        resume.setAnalyzeStatus(target);
+        resume.setAnalyzeError(error);
+        return true;
+    }
+
+    private ResumeAnalysisEntity saveAnalysis(ResumeEntity resume, ResumeAnalysisResponse analysis) {
         try {
             // 使用 MapStruct 映射基础字段
             ResumeAnalysisEntity entity = resumeMapper.toAnalysisEntity(analysis);

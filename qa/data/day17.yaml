@@ -1,0 +1,13 @@
+skills: [ai-agent-dev, algorithm, ali-backend, bytedance-backend, frontend, java-backend,
+         java-backend-tencent, python-backend, system-design, test-development]
+cases:
+  - [请给我一道测试开发岗位的接口自动化面试题。, test-development]
+  - [我是 AI Agent 开发候选人，请围绕工具调用给我出题。, ai-agent-dev]
+  - [请模拟 Python 后端岗位面试，考察异步编程。, python-backend]
+  - [给我一道前端岗位的浏览器渲染面试题。, frontend]
+  - [给我一道系统设计面试题，考察短链接服务。, system-design]
+  - [请模拟腾讯 Java 后端面试官出一道题。, java-backend-tencent]
+  - [你好，请简单介绍你能做什么。, null]
+  - [请给我一道面试题，我还没说要面什么岗位。, null]
+  - [请考察烘焙师岗位的面试技能。, null]
+  - [我只想了解面试流程，不需要出题。, null]

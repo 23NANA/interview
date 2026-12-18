@@ -49,7 +49,7 @@ public class LlmProviderRegistry {
             @Autowired(required = false) ObservationRegistry observationRegistry,
             @Autowired(required = false) @Qualifier("interviewSkillsToolCallback") ToolCallback interviewSkillsToolCallback) {
         this.properties = properties;
-        this.toolCallingManager = toolCallingManager;
+        this.toolCallingManager = toolCallingManager == null ? null : new BoundedToolManager(toolCallingManager);
         this.observationRegistry = observationRegistry;
         this.interviewSkillsToolCallback = interviewSkillsToolCallback;
     }

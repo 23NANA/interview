@@ -3,6 +3,7 @@ package interview.guide.modules.knowledgebase.listener;
 import interview.guide.common.async.AbstractStreamProducer;
 import interview.guide.common.constant.AsyncTaskStreamConstants;
 import interview.guide.infrastructure.redis.RedisService;
+import interview.guide.modules.knowledgebase.RagTrace;
 import interview.guide.modules.knowledgebase.model.VectorStatus;
 import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +35,9 @@ public class VectorizeStreamProducer extends AbstractStreamProducer<VectorizeStr
      * @param content 文档内容
      */
     public void sendVectorizeTask(Long kbId, String content) {
-        sendTask(new VectorizeTaskPayload(kbId, content));
+        long start = System.nanoTime();
+        boolean sent = sendTask(new VectorizeTaskPayload(kbId, content));
+        RagTrace.record("publish", start, sent, null);
     }
 
     @Override
@@ -50,6 +53,7 @@ public class VectorizeStreamProducer extends AbstractStreamProducer<VectorizeStr
     @Override
     protected Map<String, String> buildMessage(VectorizeTaskPayload payload) {
         return Map.of(
+            RagTrace.KEY, RagTrace.current(),
             AsyncTaskStreamConstants.FIELD_KB_ID, payload.kbId().toString(),
             AsyncTaskStreamConstants.FIELD_CONTENT, payload.content(),
             AsyncTaskStreamConstants.FIELD_RETRY_COUNT, "0"

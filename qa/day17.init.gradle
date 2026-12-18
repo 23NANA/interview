@@ -1,0 +1,9 @@
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    app.sourceSets.test.java.setIncludes(['**/AgentToolTest.java', '**/ValidatedSkillCallbackTest.java'] as Set)
+    app.tasks.named('test') {
+        outputs.upToDateWhen { false }
+        reports.junitXml.outputLocation.set(app.layout.buildDirectory.dir('day17/xml'))
+        reports.html.outputLocation.set(app.layout.buildDirectory.dir('day17/html'))
+    }
+}

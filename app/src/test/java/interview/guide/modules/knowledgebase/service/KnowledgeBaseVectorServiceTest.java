@@ -1,5 +1,8 @@
 package interview.guide.modules.knowledgebase.service;
 
+import interview.guide.modules.knowledgebase.model.KnowledgeBaseEntity;
+import interview.guide.modules.knowledgebase.model.VectorStatus;
+import interview.guide.modules.knowledgebase.repository.KnowledgeBaseRepository;
 import interview.guide.modules.knowledgebase.repository.VectorRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -49,10 +52,17 @@ class KnowledgeBaseVectorServiceTest {
     @Mock
     private VectorRepository vectorRepository;
 
+    @Mock
+    private KnowledgeBaseRepository knowledgeBaseRepository;
+    private final KnowledgeBaseEntity kb = new KnowledgeBaseEntity();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        vectorService = new KnowledgeBaseVectorService(vectorStore, vectorRepository);
+        when(knowledgeBaseRepository.getReferenceById(anyLong())).thenReturn(kb);
+        kb.setChunkCount(99);
+        vectorService = new KnowledgeBaseVectorService(vectorStore, vectorRepository,
+                                                       knowledgeBaseRepository);
     }
 
     // ==================== 共享辅助方法 ====================
@@ -192,6 +202,8 @@ class KnowledgeBaseVectorServiceTest {
 
             // 验证每批不超过 10 个（MAX_BATCH_SIZE）
             List<List<Document>> allBatches = captor.getAllValues();
+            assertEquals(allBatches.stream().mapToInt(List::size).sum(), kb.getChunkCount());
+            assertEquals(VectorStatus.COMPLETED, kb.getVectorStatus());
             for (List<Document> batch : allBatches) {
                 assertTrue(batch.size() <= 10,
                     "每批次不应超过 10 个文档，实际: " + batch.size());
@@ -257,6 +269,8 @@ class KnowledgeBaseVectorServiceTest {
             );
 
             assertTrue(exception.getMessage().contains("向量化知识库失败"));
+            assertEquals(99, kb.getChunkCount());
+            assertNotEquals(VectorStatus.COMPLETED, kb.getVectorStatus());
         }
 
         @Test

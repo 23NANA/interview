@@ -1,0 +1,15 @@
+name: interview-day9
+services:
+  model:
+    environment:
+      QA_FAULTS: "1"
+    ports: ["127.0.0.1:19089:8080"]
+  app:
+    volumes:
+      - ./app/build/day9/app.jar:/opt/app.jar:ro
+    ports: !override ["127.0.0.1:19080:8080"]
+    environment:
+      SPRING_HTTP_CLIENTS_READ_TIMEOUT: 2s
+      APP_AI_STRUCTURED_MAX_ATTEMPTS: "2"
+  frontend:
+    ports: !override ["127.0.0.1:19081:80"]

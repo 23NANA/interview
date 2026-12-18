@@ -1,0 +1,13 @@
+services:
+  model:
+    entrypoint: ["python", "-u", "/relay.py"]
+    environment:
+      QA_RELAY: ${QA_RELAY:?temporary relay credential required}
+    volumes: !override
+      - ./qa/bailian/relay.py:/relay.py:ro
+  app:
+    environment:
+      AI_MODEL: ${AI_MODEL}
+      SPRING_AI_OPENAI_API_KEY: ${QA_RELAY}
+      APP_AI_PROVIDERS_DASHSCOPE_APIKEY: ${QA_RELAY}
+      APP_AI_PROVIDERS_DASHSCOPE_MODEL: ${AI_MODEL}

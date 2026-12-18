@@ -2,10 +2,14 @@ package interview.guide.modules.voiceinterview.service;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import interview.guide.modules.voiceinterview.config.VoiceInterviewProperties;
+import com.alibaba.dashscope.audio.omni.OmniRealtimeConversation;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.CountDownLatch;
@@ -17,22 +21,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class QwenAsrServiceTest {
 
     private QwenAsrService asrService;
+    private MockedConstruction<OmniRealtimeConversation> connections;
+
+    @AfterEach
+    void tearDown() {
+        try {
+            asrService.destroy();
+        } finally {
+            connections.close();
+        }
+    }
 
     @BeforeEach
     void setUp() {
-        asrService = new QwenAsrService();
-
-        // Set field values using reflection
-        ReflectionTestUtils.setField(asrService, "url", "wss://dashscope.aliyuncs.com/api-ws/v1/realtime");
-        ReflectionTestUtils.setField(asrService, "model", "qwen3-asr-flash-realtime");
-        ReflectionTestUtils.setField(asrService, "apiKey", "test-api-key");
-        ReflectionTestUtils.setField(asrService, "language", "zh");
-        ReflectionTestUtils.setField(asrService, "format", "pcm");
-        ReflectionTestUtils.setField(asrService, "sampleRate", 16000);
-        ReflectionTestUtils.setField(asrService, "enableTurnDetection", true);
-        ReflectionTestUtils.setField(asrService, "turnDetectionType", "server_vad");
-        ReflectionTestUtils.setField(asrService, "turnDetectionThreshold", 0.0f);
-        ReflectionTestUtils.setField(asrService, "turnDetectionSilenceDurationMs", 400);
+        connections = Mockito.mockConstruction(OmniRealtimeConversation.class);
+        var config = new VoiceInterviewProperties();
+        config.getQwen().getAsr().setApiKey("test-api-key");
+        asrService = new QwenAsrService(config);
     }
 
     @Test

@@ -1,0 +1,9 @@
+- id: missing-csrf
+  filename: "resume-${uid}.pdf"
+  with_csrf: false
+  expected: 403
+
+- id: valid-csrf
+  filename: "resume-${uid}.pdf"
+  with_csrf: true
+  expected: 400

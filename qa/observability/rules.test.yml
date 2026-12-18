@@ -1,0 +1,38 @@
+rule_files: [rules.yml]
+evaluation_interval: 1s
+tests:
+  - interval: 1s
+    input_series:
+      - series: 'rag_stream_pending{job="day19"}'
+        values: '0 1 1 1 0 0'
+      - series: 'rag_stream_lag{job="day19"}'
+        values: '0 0 1 0 0 0'
+      - series: 'rag_calls_total{stage="model",status="error"}'
+        values: '0 0 1+0x20'
+      - series: 'rag_stream_available{job="day19"}'
+        values: '1 0+0x30 1'
+    alert_rule_test:
+      - eval_time: 2s
+        alertname: VectorBacklog
+        exp_alerts: []
+      - eval_time: 3s
+        alertname: VectorBacklog
+        exp_alerts:
+          - exp_labels: {job: day19}
+      - eval_time: 4s
+        alertname: VectorBacklog
+        exp_alerts: []
+      - eval_time: 3s
+        alertname: ModelFailure
+        exp_alerts:
+          - exp_labels: {stage: model, status: error}
+      - eval_time: 19s
+        alertname: ModelFailure
+        exp_alerts: []
+      - eval_time: 31s
+        alertname: MonitorUnavailable
+        exp_alerts:
+          - exp_labels: {job: day19}
+      - eval_time: 32s
+        alertname: MonitorUnavailable
+        exp_alerts: []

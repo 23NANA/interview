@@ -1,11 +1,16 @@
 package interview.guide.modules.resume.listener;
 
 import interview.guide.common.async.AbstractStreamConsumer;
+import interview.guide.common.async.NonRetryableTaskException;
 import interview.guide.common.constant.AsyncTaskStreamConstants;
+import interview.guide.common.exception.BusinessException;
+import interview.guide.common.exception.ErrorCode;
 import interview.guide.common.model.AsyncTaskStatus;
 import interview.guide.infrastructure.redis.RedisService;
 import interview.guide.modules.interview.model.ResumeAnalysisResponse;
-import interview.guide.modules.resume.model.ResumeEntity;
+import org.redisson.api.RLock;
+import org.springframework.beans.factory.annotation.Value;
+import java.util.concurrent.TimeUnit;
 import interview.guide.modules.resume.repository.ResumeRepository;
 import interview.guide.modules.resume.service.ResumeGradingService;
 import interview.guide.modules.resume.service.ResumePersistenceService;
@@ -39,7 +44,71 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
         this.resumeRepository = resumeRepository;
     }
 
-    record AnalyzePayload(Long resumeId, String content) {}
+    record AnalyzePayload(Long resumeId, String content, String run) {}
+
+    @Value("${app.resume.claim-idle-ms:10000}")
+    private long idleMs;
+    private StreamMessageId cursor = StreamMessageId.MIN;
+    private long nextScan;
+
+    @Override
+    protected void recoverPending(String consumer) {
+        long now = System.nanoTime();
+        if (nextScan != 0 && now - nextScan < 0) {
+            return;
+        }
+        nextScan = now + TimeUnit.SECONDS.toNanos(1);
+        try {
+            var stream = redisService().stringStream(streamKey());
+            var page = stream.listPending(groupName(), cursor, StreamMessageId.MAX, 32);
+            cursor = StreamMessageId.MIN;
+            for (var entry : page) {
+                var id = entry.getId();
+                if (page.size() == 32) {
+                    cursor = new StreamMessageId(id.getId0(), id.getId1() + 1);
+                }
+                if (entry.getIdleTime() < idleMs) {
+                    continue;
+                }
+                var data = stream.range(id, id).get(id);
+                if (data == null) {
+                    // 已裁剪的记录无法重新处理，XCLAIM 会清除 Redis 7 的孤立 PEL。
+                    stream.claim(groupName(), consumer, idleMs, TimeUnit.MILLISECONDS, id);
+                    continue;
+                }
+                dispatch(id, data, consumer);
+            }
+        } catch (Exception e) {
+            log.error("扫描待确认简历任务失败", e);
+        }
+    }
+
+    @Override
+    protected void processMessage(StreamMessageId id, Map<String, String> data) {
+        dispatch(id, data, null);
+    }
+
+    private void dispatch(StreamMessageId id, Map<String, String> data, String claimant) {
+        // 无固定租期的 Redisson 锁由 watchdog 自动续约。先拿锁再接管，避免抢走慢任务。
+        RLock lock = redisService().getLock("resume:analysis:lock:" +
+                data.get(AsyncTaskStreamConstants.FIELD_RESUME_ID));
+        if (!lock.tryLock()) {
+            return;
+        }
+        try {
+            if (claimant != null) {
+                var claimed = redisService().stringStream(streamKey())
+                        .claim(groupName(), claimant, idleMs, TimeUnit.MILLISECONDS, id);
+                if (!claimed.containsKey(id)) {
+                    return;
+                }
+                log.info("接管简历消息: messageId={}", id);
+            }
+            super.processMessage(id, data);
+        } finally {
+            lock.unlock();
+        }
+    }
 
     @Override
     protected String taskDisplayName() {
@@ -74,7 +143,7 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
             log.warn("消息格式错误，跳过: messageId={}", messageId);
             return null;
         }
-        return new AnalyzePayload(Long.parseLong(resumeIdStr), content);
+        return new AnalyzePayload(Long.parseLong(resumeIdStr), content, data.getOrDefault("analysisRun", ""));
     }
 
     @Override
@@ -83,8 +152,9 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
     }
 
     @Override
-    protected void markProcessing(AnalyzePayload payload) {
-        updateAnalyzeStatus(payload.resumeId(), AsyncTaskStatus.PROCESSING, null);
+    protected boolean begin(AnalyzePayload payload) {
+        return persistenceService.transitionAnalysis(payload.resumeId(), payload.run(),
+                AsyncTaskStatus.PROCESSING, null, null);
     }
 
     @Override
@@ -95,23 +165,28 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
             return;
         }
 
-        ResumeAnalysisResponse analysis = gradingService.analyzeResume(payload.content());
-        ResumeEntity resume = resumeRepository.findById(resumeId).orElse(null);
-        if (resume == null) {
-            log.warn("简历在分析期间被删除，跳过保存结果: resumeId={}", resumeId);
-            return;
+        ResumeAnalysisResponse analysis;
+        try {
+          analysis = gradingService.analyzeResume(payload.content());
+        } catch (BusinessException e) {
+          // 仅评分阶段已由 StructuredOutputInvoker 重试，后续写库异常仍由 Stream 重试。
+          throw new NonRetryableTaskException(
+            ErrorCode.RESUME_ANALYSIS_FAILED, "AI 简历评分失败，请稍后重新分析", e
+          );
         }
-        persistenceService.saveAnalysis(resume, analysis);
+        persistenceService.transitionAnalysis(resumeId, payload.run(),
+                AsyncTaskStatus.COMPLETED, null, analysis);
     }
 
     @Override
     protected void markCompleted(AnalyzePayload payload) {
-        updateAnalyzeStatus(payload.resumeId(), AsyncTaskStatus.COMPLETED, null);
+        // 已与分析结果一起提交。
     }
 
     @Override
     protected void markFailed(AnalyzePayload payload, String error) {
-        updateAnalyzeStatus(payload.resumeId(), AsyncTaskStatus.FAILED, error);
+        persistenceService.transitionAnalysis(payload.resumeId(), payload.run(),
+                AsyncTaskStatus.FAILED, error, null);
     }
 
     @Override
@@ -122,6 +197,7 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
             Map<String, String> message = Map.of(
                 AsyncTaskStreamConstants.FIELD_RESUME_ID, resumeId.toString(),
                 AsyncTaskStreamConstants.FIELD_CONTENT, content,
+                "analysisRun", payload.run(),
                 AsyncTaskStreamConstants.FIELD_RETRY_COUNT, String.valueOf(retryCount)
             );
 
@@ -134,24 +210,7 @@ public class AnalyzeStreamConsumer extends AbstractStreamConsumer<AnalyzeStreamC
 
         } catch (Exception e) {
             log.error("重试入队失败: resumeId={}, error={}", resumeId, e.getMessage(), e);
-            updateAnalyzeStatus(resumeId, AsyncTaskStatus.FAILED, truncateError("重试入队失败: " + e.getMessage()));
+            markFailed(payload, truncateError("重试入队失败: " + e.getMessage()));
         }
     }
-
-    /**
-     * 更新分析状态
-     */
-    private void updateAnalyzeStatus(Long resumeId, AsyncTaskStatus status, String error) {
-        try {
-            resumeRepository.findById(resumeId).ifPresent(resume -> {
-                resume.setAnalyzeStatus(status);
-                resume.setAnalyzeError(error);
-                resumeRepository.save(resume);
-                log.debug("分析状态已更新: resumeId={}, status={}", resumeId, status);
-            });
-        } catch (Exception e) {
-            log.error("更新分析状态失败: resumeId={}, status={}, error={}", resumeId, status, e.getMessage(), e);
-        }
-    }
-
 }

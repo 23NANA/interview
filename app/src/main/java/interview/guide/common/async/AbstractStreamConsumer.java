@@ -74,6 +74,7 @@ public abstract class AbstractStreamConsumer<T> {
     private void consumeLoop() {
         while (running.get()) {
             try {
+                recoverPending(consumerName);
                 redisService.streamConsumeMessages(
                     streamKey(),
                     groupName(),
@@ -92,7 +93,11 @@ public abstract class AbstractStreamConsumer<T> {
         }
     }
 
-    private void processMessage(StreamMessageId messageId, Map<String, String> data) {
+    protected void recoverPending(String consumer) {
+        // 仅具备业务幂等性的消费者启用接管。
+    }
+
+    protected void processMessage(StreamMessageId messageId, Map<String, String> data) {
         T payload = parsePayload(messageId, data);
         if (payload == null) {
             ackMessage(messageId);
@@ -104,11 +109,18 @@ public abstract class AbstractStreamConsumer<T> {
             taskDisplayName(), payloadIdentifier(payload), messageId, retryCount);
 
         try {
-            markProcessing(payload);
+            if (!begin(payload)) {
+                ackMessage(messageId);
+                return;
+            }
             processBusiness(payload);
             markCompleted(payload);
             ackMessage(messageId);
             log.info("{}任务完成: {}", taskDisplayName(), payloadIdentifier(payload));
+        } catch (NonRetryableTaskException e) {
+          log.error("{}任务终止: {}", taskDisplayName(), payloadIdentifier(payload), e);
+          markFailed(payload, truncateError(e.getMessage()));
+          ackMessage(messageId);
         } catch (Exception e) {
             log.error("{}任务失败: {}, error={}", taskDisplayName(), payloadIdentifier(payload), e.getMessage(), e);
             if (retryCount < AsyncTaskStreamConstants.MAX_RETRY_COUNT) {
@@ -163,7 +175,12 @@ public abstract class AbstractStreamConsumer<T> {
 
     protected abstract String payloadIdentifier(T payload);
 
-    protected abstract void markProcessing(T payload);
+    protected boolean begin(T payload) {
+        markProcessing(payload);
+        return true;
+    }
+
+    protected void markProcessing(T payload) {}
 
     protected abstract void processBusiness(T payload);
 

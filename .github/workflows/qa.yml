@@ -1,0 +1,163 @@
+name: QA
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 手动运行内容
+        type: choice
+        default: regression
+        options:
+          - regression
+          - performance
+          - evaluation-demo
+          - evaluation-live
+          - failure-probe
+      budget:
+        description: 真实模型请求上限，仅 30 启用，默认不调用
+        type: choice
+        default: '0'
+        options: ['0', '30']
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/qa-tools
+      - name: Inject invalid score for manual gate demonstration
+        if: inputs.suite == 'failure-probe'
+        run: |
+          echo '{}' > "$RUNNER_TEMP/invalid.jsonl"
+          echo "QA_SCORE_JSONL=$RUNNER_TEMP/invalid.jsonl" >> "$GITHUB_ENV"
+      - run: python qa/run_report.py --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline
+          path: |
+            qa/reports/offline-*/html/index.html
+            qa/reports/offline-*/junit.xml
+          if-no-files-found: error
+          retention-days: 14
+
+  integration:
+    needs: offline
+    if: inputs.suite != 'evaluation-live' && inputs.suite != 'evaluation-demo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: day8
+            files: compose.qa.yml:compose.day8.yml
+          - mode: day9
+            files: compose.qa.yml:compose.day8.yml:compose.day9.yml
+    env:
+      COMPOSE_PROJECT_NAME: interview-${{ matrix.mode }}
+      COMPOSE_FILE: ${{ matrix.files }}
+      AI_BAILIAN_API_KEY: fixture-only
+      APP_STORAGE_ACCESS_KEY: fixture-user
+      QA_APP_JAR: ./app/build/day9/app.jar
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/qa-tools
+      - name: Build backend with Gradle 8.14
+        run: |
+          sed -i 's|mirrors.cloud.tencent.com/gradle|services.gradle.org/distributions|' \
+            gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --no-daemon -I qa/day9.init.gradle :app:bootJar
+          test -s "$QA_APP_JAR"
+          mkdir -p frontend/dist
+      - name: Generate ephemeral database and object store credentials
+        run: |
+          for key in POSTGRES_PASSWORD APP_STORAGE_SECRET_KEY; do
+            value=$(openssl rand -hex 20)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - name: Deploy ephemeral API test stack
+        id: deploy
+        run: |
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 180
+          python -m qa.ci_gate ${{ matrix.mode }}
+      - name: Verify ${{ matrix.mode }} and generate Allure
+        run: python qa/run_report.py --gate --${{ matrix.mode }}
+      - name: Bounded Locust scenarios
+        if: inputs.suite == 'performance' && matrix.mode == 'day9'
+        run: |
+          python -m pip install -r qa/performance/requirements.txt
+          python -m qa.performance --users 8 --reads 20
+      - name: Show container state
+        if: failure() && steps.deploy.outcome != 'skipped'
+        run: docker compose ps -a
+      - name: Remove runner-only containers and volumes
+        if: always() && steps.deploy.outcome != 'skipped'
+        run: docker compose down --volumes --timeout 20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.mode }}
+          path: |
+            qa/reports/${{ matrix.mode }}-*/html/index.html
+            qa/reports/${{ matrix.mode }}-*/junit.xml
+            qa/reports/${{ matrix.mode }}-*/evidence.jsonl
+            qa/reports/day11-*/index.html
+            qa/reports/day11-*/metrics.json
+          if-no-files-found: error
+          retention-days: 14
+
+  evaluation:
+    needs: offline
+    if: inputs.suite == 'evaluation-demo' || inputs.suite == 'evaluation-live'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r qa/requirements.txt
+      - if: inputs.suite == 'evaluation-demo'
+        run: python -m qa.evaluation
+      - name: Check live evaluation authorization
+        if: inputs.suite == 'evaluation-live'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BUDGET: ${{ inputs.budget }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH" && test "$BUDGET" = 30 || {
+            echo '请从默认分支选择 30 次预算'
+            exit 1
+          }
+      - name: Evaluate synthetic resumes with configured model
+        if: inputs.suite == 'evaluation-live'
+        env:
+          QA_EVAL_KEY: ${{ secrets.QA_EVAL_KEY }}
+          QA_EVAL_URL: ${{ vars.QA_EVAL_URL }}
+          MODEL: ${{ vars.QA_EVAL_MODEL }}
+        run: |
+          test -n "$QA_EVAL_KEY" && test -n "$MODEL" && test -n "$QA_EVAL_URL" || exit 1
+          python -m qa.evaluation --model "$MODEL" --max-calls 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation
+          path: |
+            qa/reports/day10-*/index.html
+            qa/reports/day10-*/metrics.json
+          if-no-files-found: error
+          retention-days: 14

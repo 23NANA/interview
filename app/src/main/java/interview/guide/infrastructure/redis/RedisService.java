@@ -161,6 +161,10 @@ public class RedisService {
         return redissonClient.getLock(lockKey);
     }
 
+    public RStream<String, String> stringStream(String key) {
+        return redissonClient.getStream(key, StringCodec.INSTANCE);
+    }
+
     /**
      * 尝试获取锁（非阻塞）
      */

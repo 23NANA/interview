@@ -7,6 +7,7 @@ import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionEntity;
 import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionStatus;
 import interview.guide.modules.voiceinterview.repository.VoiceInterviewMessageRepository;
 import interview.guide.modules.voiceinterview.repository.VoiceInterviewSessionRepository;
+import interview.guide.modules.voiceinterview.config.VoiceInterviewProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -44,11 +45,12 @@ class VoiceInterviewServicePauseTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        var user = org.mockito.Mockito.mock(interview.guide.modules.user.service.CurrentUserService.class);
+        when(user.requireUserId()).thenReturn(7L);
         service = new VoiceInterviewService(
             sessionRepository,
             messageRepository,
-            redissonClient,
-            null  // properties
+            null, redissonClient, new VoiceInterviewProperties(), null, user
         );
     }
 
@@ -61,7 +63,7 @@ class VoiceInterviewServicePauseTest {
             .status(VoiceInterviewSessionStatus.IN_PROGRESS)
             .build();
 
-        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
         when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(redissonClient.getBucket(anyString())).thenReturn(bucket);
 
@@ -84,7 +86,7 @@ class VoiceInterviewServicePauseTest {
             .status(VoiceInterviewSessionStatus.COMPLETED)
             .build();
 
-        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
 
         // When & Then
         assertThrows(BusinessException.class, () ->
@@ -104,7 +106,7 @@ class VoiceInterviewServicePauseTest {
             .plannedDuration(30)
             .build();
 
-        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
         when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(redissonClient.getBucket(anyString())).thenReturn(bucket);
 
@@ -127,7 +129,7 @@ class VoiceInterviewServicePauseTest {
             .status(VoiceInterviewSessionStatus.IN_PROGRESS)
             .build();
 
-        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
 
         // When & Then
         assertThrows(BusinessException.class, () ->

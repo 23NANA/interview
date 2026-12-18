@@ -1,0 +1,34 @@
+- id: empty-account
+  account: ""
+  password: "Demo-${uid}"
+  expected: 400
+
+- id: empty-password
+  account: "qa-${uid}@example.test"
+  password: ""
+  expected: 400
+
+- id: both-empty
+  account: ""
+  password: ""
+  expected: 400
+
+- id: blank-account
+  account: "   "
+  password: "Demo-${uid}"
+  expected: 400
+
+- id: blank-password
+  account: "qa-${uid}"
+  password: "   "
+  expected: 400
+
+- id: null-account
+  account: null
+  password: "Demo-${uid}"
+  expected: 400
+
+- id: null-password
+  account: "qa-${uid}"
+  password: null
+  expected: 400

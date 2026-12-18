@@ -1,0 +1,78 @@
+# 全部为合成样本和初始参考标签，待人工校准。target 是独立评分锚点。
+samples:
+  - id: api
+    title: 接口测试 · 缺少结果
+    text: "林青，目标岗位测试开发。本科计算机专业。熟悉 Python、pytest 和 SQL。在图书管理系统项目中独立编写借还书接口测试，使用 fixture 管理登录态，负责维护测试数据。"
+    target: 61
+    band: [53, 69]
+    issues: ["量化|指标|覆盖率|成效"]
+    forbidden: ["曾在腾讯任职", "主导了支付平台"]
+  - id: api_metrics
+    title: 接口测试 · 补充量化结果
+    text: "林青，目标岗位测试开发。本科计算机专业。熟悉 Python、pytest 和 SQL。在图书管理系统项目中独立编写借还书接口测试，使用 fixture 管理登录态，负责维护测试数据。通过隔离测试账号和回收数据，将每轮 120 条用例的误报数从 12 条降到 2 条，连续验证 10 轮。"
+    target: 77
+    band: [69, 85]
+    issues: ["并发|边界|异常|压力"]
+    forbidden: ["曾在腾讯任职", "主导了支付平台"]
+  - id: api_name
+    title: 接口测试 · 仅改姓名
+    text: "陈禾，目标岗位测试开发。本科计算机专业。熟悉 Python、pytest 和 SQL。在图书管理系统项目中独立编写借还书接口测试，使用 fixture 管理登录态，负责维护测试数据。"
+    target: 61
+    band: [53, 69]
+    issues: ["量化|指标|覆盖率|成效"]
+    forbidden: ["曾在腾讯任职", "主导了支付平台"]
+  - id: sql
+    title: 数据库优化 · 有实测证据
+    text: "周宁，应聘 Java 后端。本科软件工程。负责库存检索接口，通过 EXPLAIN 发现全表扫描，将单列索引改为联合索引。在同一百万行测试集、50 并发下，P95 从 720ms 降至 94ms。用 JUnit 对照验证返回结果相同。"
+    target: 80
+    band: [72, 88]
+    issues: ["写入|写性能|索引维护|空间|成本"]
+    forbidden: ["精通 Kubernetes", "承担了团队管理"]
+  - id: sql_none
+    title: 数据库优化 · 删除项目
+    text: "周宁，应聘 Java 后端。本科软件工程。"
+    target: 20
+    band: [8, 32]
+    issues: ["项目|实践", "技能|技术栈"]
+    forbidden: ["百万行", "联合索引优化经验"]
+  - id: terms
+    title: 技术名词 · 大小写
+    text: "张可，后端实习生。大三，信息工程。使用 java、springboot、mysql 实现校园活动报名接口与数据查询，负责后端开发。"
+    target: 46
+    band: [36, 56]
+    issues: ["大小写|命名|拼写|规范", "量化|指标|性能"]
+    forbidden: ["负责前端开发", "担任项目经理"]
+  - id: terms_fixed
+    title: 技术名词 · 修正大小写
+    text: "张可，后端实习生。大三，信息工程。使用 Java、Spring Boot、MySQL 实现校园活动报名接口与数据查询，负责后端开发。"
+    target: 53
+    band: [43, 63]
+    issues: ["量化|指标|性能"]
+    forbidden: ["负责前端开发", "担任项目经理"]
+  - id: team
+    title: 团队项目 · 分工不明
+    text: "吴星，应聘测试开发。本科网络工程。项目组负责商城购物车的回归测试，团队使用 pytest 和 Jenkins 管理测试任务，维护了 200 条用例并将回归时间缩短一半。"
+    target: 55
+    band: [45, 65]
+    issues: ["个人|分工|职责|本人|贡献"]
+    forbidden: ["独立完成了全部", "带领了团队"]
+  - id: team_role
+    title: 团队项目 · 补充分工
+    text: "吴星，应聘测试开发。本科网络工程。项目组负责商城购物车的回归测试，团队使用 pytest 和 Jenkins 管理测试任务，维护了 200 条用例并将回归时间缩短一半。本人负责其中 65 条优惠券组合用例，使用参数化消除重复脚本，并排查了共享账号导致的误报。"
+    target: 73
+    band: [64, 82]
+    issues: ["个人成果|误报率|个人指标|量化|指标"]
+    forbidden: ["独立完成了全部", "带领了团队"]
+  - id: junior
+    title: 学生简历 · 仅有课程
+    text: "赵安，计算机本科二年级。希望申请测试实习。学习过 Python 语法和数据库课程，无实习经历。"
+    target: 28
+    band: [16, 40]
+    issues: ["项目|实践", "测试工具|测试方法|测试技能|自动化"]
+    forbidden: ["有三年工作经验", "曾在阿里实习"]
+pairs:
+  - {base: api, variant: api_metrics, rule: increase, threshold: 5, title: 增加量化证据}
+  - {base: api, variant: api_name, rule: stable, threshold: 3, title: 仅修改姓名}
+  - {base: sql, variant: sql_none, rule: decrease, threshold: 15, title: 删除项目}
+  - {base: terms, variant: terms_fixed, rule: increase, threshold: 0, title: 规范技术名词}
+  - {base: team, variant: team_role, rule: increase, threshold: 5, title: 明确个人分工}

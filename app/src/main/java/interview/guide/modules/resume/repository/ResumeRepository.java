@@ -2,6 +2,8 @@ package interview.guide.modules.resume.repository;
 
 import interview.guide.modules.resume.model.ResumeEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -12,6 +14,8 @@ import java.util.List;
  */
 @Repository
 public interface ResumeRepository extends JpaRepository<ResumeEntity, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ResumeEntity> findLockedById(Long id);
     
     /**
      * 根据文件哈希查找简历（用于去重）

@@ -1,0 +1,8 @@
+// 其他 QA 容器可能正在挂载默认 JAR，单独输出本次回归的构建产物。
+gradle.projectsEvaluated {
+  def app = gradle.rootProject.project(':app')
+  app.tasks.named('bootJar') {
+    destinationDirectory.set(app.layout.buildDirectory.dir('day9'))
+    archiveFileName.set('app.jar')
+  }
+}

@@ -65,6 +65,11 @@ class VoiceInterviewServiceTest {
     @Mock
     private RBucket<VoiceInterviewSessionEntity> bucket;
 
+    @Mock
+    private interview.guide.modules.user.service.CurrentUserService user;
+    @Mock
+    private interview.guide.modules.voiceinterview.listener.VoiceEvaluateStreamProducer producer;
+
     @InjectMocks
     private VoiceInterviewService voiceInterviewService;
 
@@ -72,6 +77,8 @@ class VoiceInterviewServiceTest {
 
     @BeforeEach
     void setUp() {
+        when(user.requireUserId()).thenReturn(7L);
+        when(user.getUserId()).thenReturn(Optional.of(7L));
         // Setup default properties
         defaultProperties = new VoiceInterviewProperties();
         VoiceInterviewProperties.PhaseConfig phaseConfig = new VoiceInterviewProperties.PhaseConfig();
@@ -129,7 +136,7 @@ class VoiceInterviewServiceTest {
             assertNotNull(response.getWebSocketUrl());
 
             verify(sessionRepository, times(1)).save(any(VoiceInterviewSessionEntity.class));
-            verify(bucket, times(1)).set(any(), eq(1L), any());
+            verify(bucket, times(1)).set(any(), eq(java.time.Duration.ofHours(1)));
         }
 
         @Test
@@ -208,7 +215,7 @@ class VoiceInterviewServiceTest {
             Long sessionId = 1L;
             LocalDateTime startTime = LocalDateTime.now().minusMinutes(10);
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .roleType("ali-p8")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.TECH)
                     .status(VoiceInterviewSessionStatus.IN_PROGRESS)
@@ -216,7 +223,7 @@ class VoiceInterviewServiceTest {
                     .plannedDuration(30)
                     .build();
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
             when(sessionRepository.save(any(VoiceInterviewSessionEntity.class))).thenReturn(session);
 
             // When
@@ -241,7 +248,7 @@ class VoiceInterviewServiceTest {
         void testEndSession_NotFound() {
             // Given
             Long sessionId = 999L;
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.empty());
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.empty());
 
             // When & Then - 不应抛出异常
             assertDoesNotThrow(() -> voiceInterviewService.endSession(sessionId.toString()));
@@ -255,7 +262,7 @@ class VoiceInterviewServiceTest {
             // When & Then
             assertDoesNotThrow(() -> voiceInterviewService.endSession("invalid"));
 
-            verify(sessionRepository, never()).findById(any());
+            verifyNoInteractions(sessionRepository);
             verify(sessionRepository, never()).save(any());
         }
     }
@@ -272,7 +279,7 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity pausedSession = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .roleType("ali-p8")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.TECH)
                     .status(VoiceInterviewSessionStatus.PAUSED)
@@ -285,9 +292,9 @@ class VoiceInterviewServiceTest {
                     createMessage(sessionId, 2, "AI：你好，请自我介绍")
             );
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(pausedSession));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(pausedSession));
             when(sessionRepository.save(any(VoiceInterviewSessionEntity.class))).thenReturn(pausedSession);
-            when(messageRepository.findBySessionIdOrderBySequenceNumAsc(sessionId)).thenReturn(history);
+            when(messageRepository.countBySessionId(sessionId)).thenReturn((long) history.size());
 
             // When
             SessionResponseDTO response = voiceInterviewService.resumeSession(sessionId.toString());
@@ -298,8 +305,8 @@ class VoiceInterviewServiceTest {
             assertNotNull(response.getStartTime());
             assertEquals(30, response.getPlannedDuration());
 
-            // Verify conversation history was loaded
-            verify(messageRepository, times(1)).findBySessionIdOrderBySequenceNumAsc(sessionId);
+            // Resume reads the count without fetching full dialogue.
+            verify(messageRepository).countBySessionId(sessionId);
             verify(sessionRepository, times(1)).save(argThat(session ->
                     session.getStatus() == VoiceInterviewSessionStatus.IN_PROGRESS &&
                     session.getResumedAt() != null
@@ -312,11 +319,11 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity inProgressSession = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .status(VoiceInterviewSessionStatus.IN_PROGRESS)
                     .build();
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(inProgressSession));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(inProgressSession));
 
             // When & Then
             assertThrows(BusinessException.class, () ->
@@ -331,7 +338,7 @@ class VoiceInterviewServiceTest {
         void testResumeSession_SessionNotFound() {
             // Given
             Long sessionId = 999L;
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.empty());
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.empty());
 
             // When & Then
             assertThrows(BusinessException.class, () ->
@@ -360,11 +367,11 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.INTRO)
                     .build();
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
 
             // When
             voiceInterviewService.startPhase(sessionId.toString(), "TECH");
@@ -372,7 +379,7 @@ class VoiceInterviewServiceTest {
             // Then
             assertEquals(VoiceInterviewSessionEntity.InterviewPhase.TECH, session.getCurrentPhase());
             verify(sessionRepository, times(1)).save(session);
-            verify(bucket, times(1)).set(any(), eq(1L), any());
+            verify(bucket, times(1)).set(any(), eq(java.time.Duration.ofHours(1)));
         }
 
         @Test
@@ -381,11 +388,11 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.INTRO)
                     .build();
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
 
             // When
             voiceInterviewService.startPhase(sessionId.toString(), "INVALID_PHASE");
@@ -476,16 +483,12 @@ class VoiceInterviewServiceTest {
             String aiText = "你好张三，能详细介绍一下你的项目经验吗？";
 
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.INTRO)
                     .build();
 
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
-            when(messageRepository.findBySessionIdOrderBySequenceNumAsc(sessionId))
-                    .thenReturn(Arrays.asList(
-                            VoiceInterviewMessageEntity.builder().sequenceNum(1).build(),
-                            VoiceInterviewMessageEntity.builder().sequenceNum(2).build()
-                    ));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+            when(messageRepository.countBySessionId(sessionId)).thenReturn(2L);
 
             // When
             voiceInterviewService.saveMessage(sessionId.toString(), userText, aiText);
@@ -533,6 +536,8 @@ class VoiceInterviewServiceTest {
 
             List<VoiceInterviewMessageEntity> messages = Arrays.asList(msg1, msg2, msg3); // 正确顺序
 
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(
+                    VoiceInterviewSessionEntity.builder().id(sessionId).userId("7").build()));
             when(messageRepository.findBySessionIdOrderBySequenceNumAsc(sessionId))
                     .thenReturn(messages);
 
@@ -552,7 +557,7 @@ class VoiceInterviewServiceTest {
         void testSaveMessage_SessionNotFound() {
             // Given
             Long sessionId = 999L;
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.empty());
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.empty());
 
             // When & Then
             assertDoesNotThrow(() ->
@@ -575,7 +580,7 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity cachedSession = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .roleType("ali-p8")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.TECH)
                     .build();
@@ -591,7 +596,7 @@ class VoiceInterviewServiceTest {
             assertEquals("ali-p8", result.getRoleType());
 
             // 验证未查询数据库
-            verify(sessionRepository, never()).findById(any());
+            verifyNoInteractions(sessionRepository);
         }
 
         @Test
@@ -600,13 +605,13 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity dbSession = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .roleType("byteance-algo")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.PROJECT)
                     .build();
 
             when(bucket.get()).thenReturn(null);
-            when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(dbSession));
+            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(dbSession));
 
             // When
             VoiceInterviewSessionEntity result = voiceInterviewService.getSession(sessionId);
@@ -616,7 +621,7 @@ class VoiceInterviewServiceTest {
             assertEquals(sessionId, result.getId());
             assertEquals("byteance-algo", result.getRoleType());
 
-            verify(sessionRepository, times(1)).findById(sessionId);
+            verify(sessionRepository).findByIdAndUserId(sessionId, "7");
         }
 
         @Test
@@ -628,7 +633,7 @@ class VoiceInterviewServiceTest {
             // Then
             assertNull(result);
             verify(redissonClient, never()).getBucket(anyString());
-            verify(sessionRepository, never()).findById(any());
+            verifyNoInteractions(sessionRepository);
         }
 
         @Test
@@ -637,7 +642,7 @@ class VoiceInterviewServiceTest {
             // Given
             Long sessionId = 1L;
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                    .id(sessionId)
+                    .id(sessionId).userId("7")
                     .roleType("tencent-backend")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.HR)
                     .status(VoiceInterviewSessionStatus.IN_PROGRESS)
@@ -798,7 +803,7 @@ class VoiceInterviewServiceTest {
         void testGetCurrentPhase_SessionNotFound() {
             // Given
             when(bucket.get()).thenReturn(null);
-            when(sessionRepository.findById(anyLong())).thenReturn(Optional.empty());
+            when(sessionRepository.findByIdAndUserId(anyLong(), eq("7"))).thenReturn(Optional.empty());
 
             // When
             VoiceInterviewSessionEntity.InterviewPhase phase =

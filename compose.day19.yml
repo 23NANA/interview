@@ -1,0 +1,40 @@
+services:
+  app:
+    environment:
+      LOGGING_CONFIG: file:/qa-logback.xml
+    volumes:
+      - ./qa/observability/logback.xml:/qa-logback.xml:ro
+      - events:/events
+  model:
+    environment:
+      QA_DAY19: "1"
+  exporter:
+    image: python:3.12-slim
+    entrypoint: ["python", "/exporter.py"]
+    environment:
+      QA_PROMPT_PER_MILLION: "2"
+      QA_COMPLETION_PER_MILLION: "8"
+    volumes:
+      - ./qa/observability/exporter.py:/exporter.py:ro
+      - events:/events:ro
+    ports: ["127.0.0.1:21991:9191"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./qa/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./qa/observability/rules.yml:/etc/prometheus/day19.yml:ro
+    ports: ["127.0.0.1:21990:9090"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${QA_GRAFANA_PASSWORD:?missing temporary password}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./qa/observability/source.yml:/etc/grafana/provisioning/datasources/day19.yml:ro
+      - ./qa/observability/boards.yml:/etc/grafana/provisioning/dashboards/day19.yml:ro
+      - ./qa/observability/dashboard.json:/boards/day19.json:ro
+    ports: ["127.0.0.1:21930:3000"]
+volumes:
+  events:

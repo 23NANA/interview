@@ -1,0 +1,11 @@
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    app.sourceSets.test.java.setIncludes(['**/AiSafetyTest.java', '**/RagPrivacyTest.java'] as Set)
+    app.tasks.named('test') {
+        outputs.upToDateWhen { false }
+        reports.junitXml.outputLocation.set(app.layout.buildDirectory.dir('day18/xml'))
+        reports.junitXml.includeSystemOutLog = false
+        reports.junitXml.includeSystemErrLog = false
+        reports.html.required = false
+    }
+}

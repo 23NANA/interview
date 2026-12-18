@@ -1,0 +1,16 @@
+services:
+  model:
+    entrypoint: ["python", "-u", "/rag.py"]
+    volumes:
+      - ./qa/rag/provider.py:/rag.py:ro
+    ports: ["127.0.0.1:21589:8080"]
+  app:
+    ports: !override ["127.0.0.1:21580:8080"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+      SPRING_AI_OPENAI_EMBEDDING_BASE_URL: http://model:8080
+      APP_AI_RAG_REWRITE_ENABLED: "false"
+      APP_AI_RAG_TOPK_SHORT: ${QA_RAG_K:?missing K}
+      APP_AI_RAG_TOPK_MEDIUM: ${QA_RAG_K:?missing K}
+      APP_AI_RAG_TOPK_LONG: ${QA_RAG_K:?missing K}
+      APP_AI_RAG_MIN_SCORE_DEFAULT: "0.12"

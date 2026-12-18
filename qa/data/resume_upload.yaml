@@ -1,0 +1,29 @@
+- id: pdf-rename-dedup
+  filename: "qa-${uid}.pdf"
+  size: null
+  repeat: true
+  expected: 200
+
+- id: word-docx
+  filename: "qa-${uid}.docx"
+  size: null
+  repeat: false
+  expected: 200
+
+- id: exact-10mib
+  filename: "qa-${uid}.pdf"
+  size: 10485760
+  repeat: false
+  expected: 200
+
+- id: over-10mib
+  filename: "qa-${uid}.pdf"
+  size: 10485761
+  repeat: false
+  expected: 400
+
+- id: unsupported-image
+  filename: "qa-${uid}.gif"
+  size: null
+  repeat: false
+  expected: 400

@@ -2,7 +2,7 @@ package interview.guide.modules.voiceinterview.service;
 
 import interview.guide.modules.resume.repository.ResumeRepository;
 import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionEntity;
-import interview.guide.modules.voiceinterview.service.VoiceInterviewPromptService.RolePrompt;
+import interview.guide.modules.voiceinterview.config.VoiceInterviewProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
  *   <li>基本 LLM 调用</li>
  *   <li>对话历史处理</li>
  *   <li>API 错误处理</li>
- *   <li>流式调用回退到同步</li>
+ *   <li>流式片段聚合</li>
  * </ul>
  *
  * <p>注意：由于 ChatClient 的复杂链式调用，这里简化测试策略，
@@ -52,21 +52,15 @@ class DashscopeLlmServiceTest {
 
     private DashscopeLlmService dashscopeLlmService;
 
-    private RolePrompt mockRolePrompt;
     private VoiceInterviewSessionEntity mockSession;
 
     @BeforeEach
     void setUp() {
-        dashscopeLlmService = new DashscopeLlmService(llmProviderRegistry, promptService, resumeRepository);
-        // Setup mock role prompt
-        mockRolePrompt = new RolePrompt();
-        mockRolePrompt.setRoleType("ali-p8");
-        mockRolePrompt.setSystemPrompt("你是一位专业的面试官");
-
+        dashscopeLlmService = new DashscopeLlmService(llmProviderRegistry, promptService, resumeRepository, new VoiceInterviewProperties());
         // Setup mock session
         mockSession = VoiceInterviewSessionEntity.builder()
                 .id(1L)
-                .roleType("ali-p8")
+                .skillId("ali-backend")
                 .llmProvider("dashscope")
                 .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.INTRO)
                 .build();
@@ -84,24 +78,26 @@ class DashscopeLlmServiceTest {
         void testChat_VerifyRolePrompt() {
             // Given
             String userInput = "请介绍一下你的项目经验";
-            mockSession.setRoleType("byteance-algo");
+            mockSession.setSkillId("bytedance-backend");
             mockSession.setLlmProvider("dashscope");
 
-            when(promptService.generateSystemPromptWithContext(eq("byteance-algo"), any())).thenReturn("你是字节跳动算法面试官");
-            when(llmProviderRegistry.getChatClient(eq("dashscope"))).thenReturn(chatClient);
+            when(promptService.generateSystemPromptWithContext(eq("bytedance-backend"), any())).thenReturn("你是字节跳动算法面试官");
+            when(llmProviderRegistry.getPlainChatClient(eq("dashscope"))).thenReturn(chatClient);
 
-            // When & Then - 验证方法可以正常调用
-            // 注意：由于 ChatClient 链式调用的复杂性，这里主要验证不抛出异常
-            // 实际的 API 调用会失败（因为没有真实的 LLM），但应返回默认消息
-            assertDoesNotThrow(() -> {
-                String result = dashscopeLlmService.chat(userInput, mockSession, Collections.emptyList());
-                // 结果可能是默认错误消息（API 调用失败）或 LLM 响应
-                assertNotNull(result);
-            });
+            var request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+            var response = mock(ChatClient.CallResponseSpec.class);
+            when(chatClient.prompt()).thenReturn(request);
+            when(request.call()).thenReturn(response);
+            when(response.chatResponse()).thenReturn(new org.springframework.ai.chat.model.ChatResponse(
+                    java.util.List.of(new org.springframework.ai.chat.model.Generation(
+                            new org.springframework.ai.chat.messages.AssistantMessage("下一题。")))));
+            assertEquals("下一题。", dashscopeLlmService.chat(userInput, mockSession, Collections.emptyList()));
+            verify(request).system("你是字节跳动算法面试官");
+            verify(request).user(contains(userInput));
 
             // Verify prompt service was called
-            verify(promptService, times(1)).generateSystemPromptWithContext(eq("byteance-algo"), any());
-            verify(llmProviderRegistry, times(1)).getChatClient(eq("dashscope"));
+            verify(promptService, times(1)).generateSystemPromptWithContext(eq("bytedance-backend"), any());
+            verify(llmProviderRegistry, times(1)).getPlainChatClient(eq("dashscope"));
         }
 
         @Test
@@ -148,25 +144,17 @@ class DashscopeLlmServiceTest {
             // Given
             String userInput = "开始面试";
 
-            RolePrompt aliPrompt = new RolePrompt();
-            aliPrompt.setRoleType("ali-p8");
-            aliPrompt.setSystemPrompt("阿里P8面试官");
-
-            RolePrompt tencentPrompt = new RolePrompt();
-            tencentPrompt.setRoleType("tencent-backend");
-            tencentPrompt.setSystemPrompt("腾讯后端面试官");
-
-            when(promptService.generateSystemPromptWithContext(eq("ali-p8"), any())).thenReturn("阿里P8面试官");
-            when(promptService.generateSystemPromptWithContext(eq("tencent-backend"), any())).thenReturn("腾讯后端面试官");
+            when(promptService.generateSystemPromptWithContext(eq("ali-backend"), any())).thenReturn("阿里P8面试官");
+            when(promptService.generateSystemPromptWithContext(eq("java-backend-tencent"), any())).thenReturn("腾讯后端面试官");
 
             VoiceInterviewSessionEntity aliSession = VoiceInterviewSessionEntity.builder()
                     .id(1L)
-                    .roleType("ali-p8")
+                    .skillId("ali-backend")
                     .build();
 
             VoiceInterviewSessionEntity tencentSession = VoiceInterviewSessionEntity.builder()
                     .id(2L)
-                    .roleType("tencent-backend")
+                    .skillId("java-backend-tencent")
                     .build();
 
             // When & Then
@@ -176,8 +164,8 @@ class DashscopeLlmServiceTest {
             });
 
             // Verify different prompts were used
-            verify(promptService, times(1)).generateSystemPromptWithContext(eq("ali-p8"), any());
-            verify(promptService, times(1)).generateSystemPromptWithContext(eq("tencent-backend"), any());
+            verify(promptService, times(1)).generateSystemPromptWithContext(eq("ali-backend"), any());
+            verify(promptService, times(1)).generateSystemPromptWithContext(eq("java-backend-tencent"), any());
         }
     }
 
@@ -207,7 +195,7 @@ class DashscopeLlmServiceTest {
         void testChat_ChatClientAuthenticationError() {
             // Given
             String userInput = "测试";
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("403 ACCESS_DENIED: Invalid API key"));
 
             // When
@@ -224,7 +212,7 @@ class DashscopeLlmServiceTest {
         void testChat_ChatClientTimeoutError() {
             // Given
             String userInput = "测试";
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("Request timeout after 30000ms"));
 
             // When
@@ -241,7 +229,7 @@ class DashscopeLlmServiceTest {
         void testChat_ChatClientRateLimitError() {
             // Given
             String userInput = "测试";
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("429 rate limit exceeded"));
 
             // When
@@ -258,7 +246,7 @@ class DashscopeLlmServiceTest {
         void testChat_ChatClientNetworkError() {
             // Given
             String userInput = "测试";
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("connection refused: network error"));
 
             // When
@@ -275,7 +263,7 @@ class DashscopeLlmServiceTest {
         void testChat_ChatClientUnknownError() {
             // Given
             String userInput = "测试";
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("Unknown error occurred"));
 
             // When
@@ -293,20 +281,17 @@ class DashscopeLlmServiceTest {
     class StreamingTests {
 
         @Test
-        @DisplayName("流式调用 - 回退到同步实现")
-        void testChatStream_UsesSync() {
-            // Given
-            String userInput = "测试流式调用";
-            Consumer<String> onToken = token -> {};
-
-            // When & Then - 流式调用应回退到同步实现
-            assertDoesNotThrow(() -> {
-                String result = dashscopeLlmService.chatStream(userInput, onToken, mockSession, Collections.emptyList());
-                assertNotNull(result);
-            });
-
-            // Verify sync chat was called (via prompt service)
-            verify(promptService, times(1)).generateSystemPromptWithContext(anyString(), any());
+        @DisplayName("流式调用 - 聚合文本片段")
+        void testChatStream_CombinesChunks() {
+            when(llmProviderRegistry.getPlainChatClient("dashscope")).thenReturn(chatClient);
+            var request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+            var stream = mock(ChatClient.StreamResponseSpec.class);
+            when(chatClient.prompt()).thenReturn(request);
+            when(request.stream()).thenReturn(stream);
+            when(stream.content()).thenReturn(reactor.core.publisher.Flux.just("继续", "提问。"));
+            assertEquals("继续提问。", dashscopeLlmService.chatStream("测试", token -> {},
+                    mockSession, Collections.emptyList()));
+            verify(request, never()).call();
         }
 
         @Test
@@ -328,7 +313,7 @@ class DashscopeLlmServiceTest {
             // Given
             String userInput = "测试流式错误";
             Consumer<String> onToken = token -> {};
-            when(llmProviderRegistry.getChatClient(anyString()))
+            when(llmProviderRegistry.getPlainChatClient(anyString()))
                     .thenThrow(new RuntimeException("API 错误"));
 
             // When
@@ -364,7 +349,7 @@ class DashscopeLlmServiceTest {
             String userInput = "测试";
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
                     .id(1L)
-                    .roleType(null)
+                    .skillId(null)
                     .build();
 
             when(promptService.generateSystemPromptWithContext(eq(null), any())).thenReturn("默认提示词");
@@ -402,13 +387,13 @@ class DashscopeLlmServiceTest {
 
             VoiceInterviewSessionEntity introSession = VoiceInterviewSessionEntity.builder()
                     .id(1L)
-                    .roleType("ali-p8")
+                    .skillId("ali-backend")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.INTRO)
                     .build();
 
             VoiceInterviewSessionEntity techSession = VoiceInterviewSessionEntity.builder()
                     .id(2L)
-                    .roleType("ali-p8")
+                    .skillId("ali-backend")
                     .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.TECH)
                     .build();
 

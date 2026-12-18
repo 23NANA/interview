@@ -2,7 +2,7 @@ package interview.guide.common.aspect;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.redisson.Redisson;
@@ -19,26 +19,14 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 限流功能集成测试
- *
- * <p>需要 Redis 服务运行。
- *
- * <p>运行方式：
- * <pre>
- * # 启动 Redis
- * docker run -d -p 6379:6379 redis:alpine
- *
- * # 取消 @Disabled 注解后运行
- * ./gradlew test --tests "RateLimitIntegrationTest"
- * </pre>
- */
+/** Opt in with a dedicated local Redis instance. */
 @DisplayName("限流功能集成测试（需要 Redis）")
-@Disabled
+@EnabledIfEnvironmentVariable(named = "QA_RATE_REDIS_PORT", matches = "[0-9]+")
 class RateLimitIntegrationTest {
 
-    private static final String REDIS_ADDRESS = "redis://localhost:6379";
+    private static final String REDIS_ADDRESS = "redis://127.0.0.1:" + System.getenv("QA_RATE_REDIS_PORT");
 
+    private final String prefix = "ratelimit:test:" + UUID.randomUUID() + ":";
     private RedissonClient redissonClient;
     private String luaScript;
     private String luaScriptSha;
@@ -56,7 +44,7 @@ class RateLimitIntegrationTest {
                 .setConnectionMinimumIdleSize(1);
 
         redissonClient = Redisson.create(config);
-        redissonClient.getKeys().deleteByPattern("ratelimit:test*");
+
 
         // 预加载脚本
         luaScriptSha = redissonClient.getScript(StringCodec.INSTANCE).scriptLoad(luaScript);
@@ -65,7 +53,7 @@ class RateLimitIntegrationTest {
     @Test
     @DisplayName("验证限流：令牌充足时允许，耗尽时拒绝")
     void testRateLimit() {
-        String key = "ratelimit:test:basic";
+        String key = prefix + "basic";
         long maxCount = 2;
 
         // 初始化2个令牌
@@ -82,8 +70,8 @@ class RateLimitIntegrationTest {
     @Test
     @DisplayName("验证多规则限流：逐条检查，任一规则不足即拒绝")
     void testMultiRule() {
-        String globalKey = "ratelimit:test:multi:global";
-        String ipKey = "ratelimit:test:multi:ip";
+        String globalKey = prefix + "multi:global";
+        String ipKey = prefix + "multi:ip";
         long globalMax = 10;
         long ipMax = 1;
 
@@ -103,8 +91,8 @@ class RateLimitIntegrationTest {
     @Test
     @DisplayName("验证独立计数：不同维度拥有独立的令牌池")
     void testIndependentCountPerDimension() {
-        String globalKey = "ratelimit:test:independent:global";
-        String ipKey = "ratelimit:test:independent:ip";
+        String globalKey = prefix + "independent:global";
+        String ipKey = prefix + "independent:ip";
 
         // 全局只允许2次，IP允许5次
         redissonClient.getBucket(globalKey + ":value", StringCodec.INSTANCE).set("2");
@@ -123,9 +111,8 @@ class RateLimitIntegrationTest {
         RScript script = redissonClient.getScript(StringCodec.INSTANCE);
 
         Object[] args = {
-                String.valueOf(System.currentTimeMillis()),
                 String.valueOf(1),
-                String.valueOf(1000),
+                String.valueOf(10000),
                 String.valueOf(maxCount),
                 UUID.randomUUID().toString()
         };
@@ -151,7 +138,7 @@ class RateLimitIntegrationTest {
     @AfterEach
     void tearDown() {
         if (redissonClient != null) {
-            redissonClient.getKeys().deleteByPattern("ratelimit:test*");
+            redissonClient.getKeys().deleteByPattern(prefix + "*");
             redissonClient.shutdown();
         }
     }

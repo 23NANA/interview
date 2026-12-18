@@ -1,0 +1,14 @@
+name: interview-day14
+services:
+  app:
+    ports: !override []
+    environment:
+      APP_RESUME_CLAIM_IDLE_MS: "1000"
+      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "2000"
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+  frontend:
+    ports: !override ["127.0.0.1:21481:80"]
+  model:
+    ports: !override ["127.0.0.1:21489:8080"]
+  redis:
+    command: ["redis-server", "--appendonly", "yes"]

@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: day19
+    type: file
+    options:
+      path: /boards
