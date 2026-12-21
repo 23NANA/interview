@@ -191,7 +191,7 @@ public class QwenTtsService {
                 // Check if error occurred
                 Throwable error = errorRef.get();
                 if (error != null) {
-                    log.error("TTS synthesis failed", error);
+                    log.error("TTS synthesis failed: {}", error.getClass().getSimpleName());
                     return new byte[0];
                 }
 
@@ -267,7 +267,7 @@ public class QwenTtsService {
             String eventType = message.get("type").getAsString();
 
             if (log.isTraceEnabled()) {
-                log.trace("Received TTS event: {}, full message: {}", eventType, message);
+                log.trace("Received TTS event: {}", eventType);
             } else {
                 log.debug("Received TTS event: {}", eventType);
             }
@@ -321,7 +321,7 @@ public class QwenTtsService {
                         }
 
                         String fullErrorMessage = String.format("TTS Error [%s/%s]: %s", errorType, errorCode, errorMessage);
-                        log.error("{}", fullErrorMessage);
+                        log.error("TTS provider error");
 
                         errorRef.set(new RuntimeException(fullErrorMessage));
                         synthesisLatch.countDown();

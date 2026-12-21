@@ -25,17 +25,15 @@ export default defineConfig({
       host: '0.0.0.0',
     port: 5173,
     proxy: {
+      '/ws': {
+        target: process.env.VITE_DEV_API_TARGET || 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true,
+      },
       '/api': {
         target: process.env.VITE_DEV_API_TARGET || 'http://localhost:8080',
         changeOrigin: true,
       },
     },
-    // 忽略 @ricky0123/vad-web 的 sourcemap 警告
-    sourcemapIgnoreList: (relativeSourcePath) => {
-      return relativeSourcePath.includes('node_modules/.pnpm/@ricky0123+vad-web');
-    },
-  },
-  optimizeDeps: {
-    // No need to optimize vad-web since we load it via script tag
   },
 });

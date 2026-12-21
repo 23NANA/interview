@@ -115,6 +115,8 @@ export interface WebSocketAudioChunkMessage {
 }
 
 export type WebSocketMessage =
+  | { type: 'error'; message: string }
+  | { type: 'control'; action: string; message?: string; phase?: string }
   | WebSocketAudioMessage
   | WebSocketSubtitleMessage
   | WebSocketAudioResponseMessage
@@ -128,7 +130,7 @@ export interface WebSocketEventHandlers {
   onAudioResponse?: (audioData: string, text: string) => void;
   onAudioChunk?: (data: string, index: number, isLast: boolean) => void;
   onOpen?: () => void;
-  onClose?: (event: CloseEvent) => void;
+  onClose?: (event: CloseEvent, retrying: boolean) => void;
   onError?: (error: Event) => void;
 }
 
@@ -230,6 +232,8 @@ export class VoiceInterviewWebSocket {
   private ws: WebSocket | null = null;
   private url: string;
   private handlers: WebSocketEventHandlers;
+  private disposed = false;
+  private retryTimer?: ReturnType<typeof setTimeout>;
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 3;
   private reconnectDelay = 2000;
@@ -243,19 +247,20 @@ export class VoiceInterviewWebSocket {
    * 建立 WebSocket 连接
    */
   connect(): void {
+    if (this.disposed || this.ws) return;
     try {
-      this.ws = new WebSocket(this.url);
-
-      this.ws.onopen = () => {
-        this.reconnectAttempts = 0;
-        this.handlers.onOpen?.();
-      };
-
-      this.ws.onmessage = (event) => {
+      const socket = new WebSocket(this.url);
+      this.ws = socket;
+      socket.onmessage = (event) => {
+        if (this.disposed || socket !== this.ws) return;
         try {
           const message = JSON.parse(event.data) as WebSocketMessage;
 
           // 调用通用消息处理器
+          if (message.type === 'control' && message.action === 'welcome') {
+            this.reconnectAttempts = 0;
+            this.handlers.onOpen?.();
+          }
           this.handlers.onMessage?.(message);
 
           // 根据消息类型调用特定处理器
@@ -291,17 +296,20 @@ export class VoiceInterviewWebSocket {
         }
       };
 
-      this.ws.onclose = (event) => {
-        this.handlers.onClose?.(event);
-
-        if (!event.wasClean && this.reconnectAttempts < this.maxReconnectAttempts) {
+      socket.onclose = (event) => {
+        if (this.disposed || socket !== this.ws) return;
+        this.ws = null;
+        const retry = ![1000, 1003, 1008, 1009].includes(event.code)
+          && this.reconnectAttempts < this.maxReconnectAttempts;
+        if (retry) {
           this.reconnectAttempts++;
-          setTimeout(() => this.connect(), this.reconnectDelay);
+          this.retryTimer = setTimeout(() => this.connect(), this.reconnectDelay * this.reconnectAttempts);
         }
+        this.handlers.onClose?.(event, retry);
       };
 
-      this.ws.onerror = (error) => {
-        this.handlers.onError?.(error);
+      socket.onerror = error => {
+        if (!this.disposed && socket === this.ws) this.handlers.onError?.(error);
       };
     } catch (error) {
       console.error('Error creating WebSocket connection:', error);
@@ -348,6 +356,8 @@ export class VoiceInterviewWebSocket {
    * 关闭连接
    */
   disconnect(): void {
+    this.disposed = true;
+    clearTimeout(this.retryTimer);
     if (this.ws) {
       // 不重连
       this.reconnectAttempts = this.maxReconnectAttempts;

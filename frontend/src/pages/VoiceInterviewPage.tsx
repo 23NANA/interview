@@ -11,6 +11,8 @@ import {
   voiceInterviewApi,
   connectWebSocket,
   VoiceInterviewWebSocket,
+  type WebSocketMessage,
+  type InterviewMessage,
 } from '../api/voiceInterview';
 
 function resolveWebSocketUrl(serverUrl: string | undefined, sessionId: number): string {
@@ -31,6 +33,19 @@ function resolveWebSocketUrl(serverUrl: string | undefined, sessionId: number): 
   }
 }
 
+function restoreMessages(history: InterviewMessage[]) {
+  return history.flatMap(msg => {
+    const items: { role: 'user' | 'ai'; text: string; id: string }[] = [];
+    if (msg.userRecognizedText?.trim()) {
+      items.push({ role: 'user', text: msg.userRecognizedText.trim(), id: 'user-' + msg.id });
+    }
+    if (msg.aiGeneratedText?.trim()) {
+      items.push({ role: 'ai', text: msg.aiGeneratedText.trim(), id: 'ai-' + msg.id });
+    }
+    return items;
+  });
+}
+
 export default function VoiceInterviewPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,6 +53,7 @@ export default function VoiceInterviewPage() {
     voiceConfig?: {
       skillId: string;
       difficulty?: string;
+      customJdText?: string;
       techEnabled: boolean;
       projectEnabled: boolean;
       hrEnabled: boolean;
@@ -65,6 +81,7 @@ export default function VoiceInterviewPage() {
   const [aiAudio, setAiAudio] = useState('');
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resumedSkill, setResumedSkill] = useState<string>();
   const [templateName, setTemplateName] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -74,12 +91,14 @@ export default function VoiceInterviewPage() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const wsRef = useRef<VoiceInterviewWebSocket | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement>(null);
-  const pauseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const mounted = useRef(false);
+  const manualDraft = useRef(false);
+  const pendingAnswer = useRef<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const autoStartRef = useRef(false);
   const endedByUserRef = useRef(false);
   const isAiSpeakingRef = useRef(false);
   const lastAiCommittedTextRef = useRef('');
-  const pendingAiTextCommitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Chunked audio playback refs
   const audioContextRef = useRef<AudioContext | null>(null);
   const chunkQueueRef = useRef<AudioBuffer[]>([]);
@@ -93,13 +112,6 @@ export default function VoiceInterviewPage() {
   const setAiSpeaking = useCallback((value: boolean) => {
     isAiSpeakingRef.current = value;
     setIsAiSpeaking(value);
-  }, []);
-
-  const clearPendingAiTextCommit = useCallback(() => {
-    if (pendingAiTextCommitRef.current) {
-      clearTimeout(pendingAiTextCommitRef.current);
-      pendingAiTextCommitRef.current = null;
-    }
   }, []);
 
   const commitAiMessage = useCallback((rawText: string) => {
@@ -188,7 +200,6 @@ export default function VoiceInterviewPage() {
             drainCheckRef.current = null;
             setAiSpeaking(false);
             setIsSubmitting(false);
-            clearPendingAiTextCommit();
             commitAiMessage(aiTextRef.current.trim());
             setAiText('');
           } else if (Date.now() - startedAt > MAX_DRAIN_WAIT_MS) {
@@ -196,13 +207,21 @@ export default function VoiceInterviewPage() {
             drainCheckRef.current = null;
             setAiSpeaking(false);
             setIsSubmitting(false);
+            commitAiMessage(aiTextRef.current);
+            chunkQueueRef.current = [];
+            chunkPlaybackSourceRef.current?.stop();
           }
         }, 100);
       }
     } catch (e) {
-      console.error('[ChunkAudio] Decode/play error:', e);
+      if (isLast) {
+        setAiSpeaking(false);
+        setIsSubmitting(false);
+        commitAiMessage(aiTextRef.current);
+      }
+      setError('音频播放失败，请查看文字问题。');
     }
-  }, [getAudioContext, playNextChunk, clearPendingAiTextCommit, commitAiMessage, setAiSpeaking]);
+  }, [getAudioContext, playNextChunk, commitAiMessage, setAiSpeaking]);
 
   // Load skills for template name display
   useEffect(() => {
@@ -212,13 +231,15 @@ export default function VoiceInterviewPage() {
   // Derive template name from skills
   useEffect(() => {
     if (skills.length > 0 && effectiveSkillId) {
-      setTemplateName(getTemplateName(effectiveSkillId, skills));
+      setTemplateName(getTemplateName(resumedSkill || effectiveSkillId, skills));
     }
-  }, [skills, effectiveSkillId]);
+  }, [skills, effectiveSkillId, resumedSkill]);
 
-  // Cleanup on unmount — 自动暂停未结束的 session
+  // 仅在离开页面时断开，避免首次设置 sessionId 时误关新连接。
   useEffect(() => {
+    mounted.current = true;
     return () => {
+      mounted.current = false;
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
@@ -231,14 +252,9 @@ export default function VoiceInterviewPage() {
         clearInterval(drainCheckRef.current);
         drainCheckRef.current = null;
       }
-      clearPendingAiTextCommit();
-      // 用户没有主动结束/暂停时，自动暂停 session
-      const currentSessionId = sessionId;
-      if (currentSessionId && !endedByUserRef.current) {
-        voiceInterviewApi.pauseSession(currentSessionId).catch(() => {});
-      }
+      // 由后端按连接身份延迟暂停，避免关闭旧页面误暂停新窗口。
     };
-  }, [clearPendingAiTextCommit, sessionId]);
+  }, []);
 
   // Start interview timer
   useEffect(() => {
@@ -260,14 +276,18 @@ export default function VoiceInterviewPage() {
     if (aiAudio && audioPlayerRef.current) {
       const playPromise = audioPlayerRef.current.play();
       if (playPromise !== undefined) {
+        const player = audioPlayerRef.current;
         playPromise.catch(() => {
-          setError('请点击页面任意位置以启用音频播放');
+          if (!mounted.current || player !== audioPlayerRef.current) return;
+          setError('浏览器未能播放语音，问题已保留在对话记录中。');
+          commitAiMessage(aiTextRef.current);
+          setAiAudio('');
           setAiSpeaking(false);
           setIsSubmitting(false);
         });
       }
     }
-  }, [aiAudio, setAiSpeaking]);
+  }, [aiAudio, setAiSpeaking, commitAiMessage]);
 
   const startTimer = () => {
     timerRef.current = setInterval(() => {
@@ -299,24 +319,75 @@ export default function VoiceInterviewPage() {
     if (!userText.trim() || isAiSpeakingRef.current || isSubmitting) {
       return;
     }
-    setIsSubmitting(true);
+    if (pendingAnswer.current || leaving) return;
     const text = userText.trim();
-    setMessages(prev => [
-      ...prev,
-      { role: 'user', text, id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }
-    ]);
-    setUserText('');
-    wsRef.current.sendControl('submit', { text });
-  }, [userText, isSubmitting]);
+    if (!wsRef.current.sendControl('submit', { text })) {
+      setError('尚未发送，连接恢复后请重新提交。');
+      return;
+    }
+    setError(null);
+    setIsRecording(false);
+    pendingAnswer.current = text;
+    setIsSubmitting(true);
+  }, [userText, isSubmitting, leaving]);
 
-  const createWebSocketHandlers = useCallback(() => ({
+  const createWebSocketHandlers = useCallback((id: number) => {
+    let welcomed = false;
+    return {
     onOpen: () => {
+      setError(null);
       setConnectionStatus('connected');
+      if (welcomed) {
+        const current = wsRef.current;
+        voiceInterviewApi.getMessages(id).then(history => {
+          if (!mounted.current || current !== wsRef.current) return;
+          setMessages(restoreMessages(history));
+          const last = history[history.length - 1];
+          if (last?.phase) setCurrentPhase(last.phase);
+          if (pendingAnswer.current && history[history.length - 1]?.userRecognizedText === pendingAnswer.current) {
+            setUserText('');
+            manualDraft.current = false;
+          }
+          pendingAnswer.current = null;
+          setIsSubmitting(false);
+        }).catch(() => {
+          pendingAnswer.current = null;
+          setIsSubmitting(false);
+          setError('历史记录同步失败，请核对上一轮回答。');
+        });
+      }
+      welcomed = true;
     },
-    onMessage: () => {},
+    onMessage: (msg: WebSocketMessage) => {
+      if (msg.type === 'error') {
+        pendingAnswer.current = null;
+        setIsSubmitting(false);
+        setIsRecording(false);
+        setAiText('');
+        setError(msg.message);
+      }
+      if (msg.type !== 'control' || msg.action === 'welcome') return;
+      if (msg.action === 'phase' && msg.phase) {
+        setCurrentPhase(msg.phase);
+        return;
+      }
+      if (msg.action === 'text_only') {
+        commitAiMessage(aiTextRef.current);
+        setAiSpeaking(false);
+        setIsSubmitting(false);
+      }
+      if (msg.action === 'pause_timeout') {
+        endedByUserRef.current = true;
+        setIsRecording(false);
+      }
+      if (msg.message) setError(msg.message);
+    },
     onSubtitle: (text: string, isFinal: boolean) => {
       // 手动提交模式下，isFinal=true 由 triggerLlmResponse 触发（提交用户消息到历史）
       if (isFinal && text.trim()) {
+        pendingAnswer.current = null;
+        manualDraft.current = false;
+        lastAiCommittedTextRef.current = '';
         setMessages(prev => {
           const last = prev[prev.length - 1];
           if (last?.role === 'user' && last.text.trim() === text.trim()) {
@@ -328,65 +399,65 @@ export default function VoiceInterviewPage() {
           ];
         });
         setUserText('');
-      } else {
-        setUserText(text);
+      } else if (!manualDraft.current && !pendingAnswer.current) {
+        setUserText(text.slice(0, 4000));
       }
     },
     onAudioResponse: (audioData: string, text: string) => {
       const hasAudio = !!(audioData && audioData.length > 0);
-      const normalized = (text || '').trim();
-      if (hasAudio) {
-        clearPendingAiTextCommit();
-        setAiAudio(audioData);
-        setAiText(text);
-        setAiSpeaking(true);
-        return;
-      }
-      setAiAudio('');
+      aiTextRef.current = text;
       setAiText(text);
-      setAiSpeaking(false);
-      if (!normalized) {
-        setIsSubmitting(false);
-        return;
+      if (hasAudio) {
+        setIsRecording(false);
+        setAiAudio(audioData);
+        setAiSpeaking(true);
       }
-      clearPendingAiTextCommit();
-      pendingAiTextCommitRef.current = setTimeout(() => {
-        commitAiMessage(normalized);
-        setIsSubmitting(false);
-        pendingAiTextCommitRef.current = null;
-      }, 2500);
     },
-    onClose: (event: { code: number }) => {
-      setConnectionStatus('disconnected');
-      clearPendingAiTextCommit();
-      if (event.code !== 1000) {
-        setError('连接已断开，请刷新页面重试');
+    onClose: (event: CloseEvent, retrying: boolean) => {
+      setIsRecording(false);
+      setAiAudio('');
+      setAiText('');
+      setAiSpeaking(false);
+      if (drainCheckRef.current) clearInterval(drainCheckRef.current);
+      chunkQueueRef.current = [];
+      chunkPlaybackSourceRef.current?.stop();
+      isChunkPlayingRef.current = false;
+      setConnectionStatus(retrying ? 'connecting' : 'disconnected');
+      if (retrying) {
+        setError('连接中断，正在自动重连。未提交的回答将保留。');
+      } else {
+        setIsSubmitting(false);
+        pendingAnswer.current = null;
+        if (endedByUserRef.current) return;
+        if (event.code === 1000 || event.code === 1008) endedByUserRef.current = true;
+        if (mounted.current) {
+          setError(event.code === 1000 ? '此会话已在其他窗口打开。' : '连接已关闭，请回到面试记录继续。');
+        }
       }
     },
     onError: () => {
-      clearPendingAiTextCommit();
-      setError('WebSocket 连接错误，请检查网络后重试');
-      setConnectionStatus('disconnected');
+      setError('语音连接异常，正在检查网络。');
     },
     onAudioChunk: (data: string, index: number, isLast: boolean) => {
+      setIsRecording(false);
       handleAudioChunk(data, index, isLast);
     },
-  }), [clearPendingAiTextCommit, commitAiMessage, handleAudioChunk, setAiSpeaking]);
+    };
+  }, [commitAiMessage, handleAudioChunk, setAiSpeaking]);
 
-  const connectWithHandlers = useCallback((sessionId: number, wsUrl: string) => {
-    setTimeout(() => {
-      try {
-        wsRef.current = connectWebSocket(sessionId, wsUrl, createWebSocketHandlers());
-      } catch (error) {
-        setError('无法建立 WebSocket 连接: ' + (error instanceof Error ? error.message : '未知错误'));
-        setConnectionStatus('disconnected');
-      }
-    }, 500);
+  const connectWithHandlers = useCallback((id: number, url: string) => {
+    if (!mounted.current) {
+      voiceInterviewApi.pauseSession(id).catch(() => {});
+      return;
+    }
+    wsRef.current?.disconnect();
+    wsRef.current = connectWebSocket(id, url, createWebSocketHandlers(id));
   }, [createWebSocketHandlers]);
 
   const handlePhaseConfig = useCallback(async (config: {
     skillId: string;
     difficulty?: string;
+    customJdText?: string;
     techEnabled: boolean;
     projectEnabled: boolean;
     hrEnabled: boolean;
@@ -401,6 +472,7 @@ export default function VoiceInterviewPage() {
       const session = await voiceInterviewApi.createSession({
         skillId: config.skillId,
         difficulty: config.difficulty,
+        customJdText: config.customJdText,
         introEnabled: false,
         techEnabled: config.techEnabled,
         projectEnabled: config.projectEnabled,
@@ -410,6 +482,12 @@ export default function VoiceInterviewPage() {
         llmProvider: config.llmProvider,
       });
 
+      // 刷新当前页面时恢复原会话，避免重复创建以及再次生成开场。
+      if (mounted.current) {
+        navigate(location.pathname + location.search, {
+          replace: true, state: { voiceSessionId: session.sessionId },
+        });
+      }
       setSessionId(session.sessionId);
       setCurrentPhase(session.currentPhase);
 
@@ -419,33 +497,27 @@ export default function VoiceInterviewPage() {
       const errorMessage = error instanceof Error ? error.message : '创建面试会话失败，请重试';
       setError(errorMessage);
       setConnectionStatus('disconnected');
-      alert('创建会话失败：' + errorMessage);
     }
-  }, [connectWithHandlers]);
+  }, [connectWithHandlers, navigate, location.pathname, location.search]);
 
   const handleResumeSession = useCallback(async (id: number) => {
     setError(null);
     setConnectionStatus('connecting');
 
     try {
-      const [session, history] = await Promise.all([
-        voiceInterviewApi.resumeSession(id),
-        voiceInterviewApi.getMessages(id),
-      ]);
+      const current = await voiceInterviewApi.getSession(id);
+      if (current.status === 'COMPLETED') {
+        navigate('/voice-interview/' + id + '/evaluation', { replace: true });
+        return;
+      }
+      if (!mounted.current) return;
+      setResumedSkill(current.roleType);
+      const history = await voiceInterviewApi.getMessages(id);
+      if (!mounted.current) return;
+      const session = current.status === 'PAUSED' ? await voiceInterviewApi.resumeSession(id) : current;
       setSessionId(session.sessionId);
       setCurrentPhase(session.currentPhase);
-
-      const restored = history.flatMap(msg => {
-        const items: { role: 'user' | 'ai'; text: string; id: string }[] = [];
-        if (msg.userRecognizedText?.trim()) {
-          items.push({ role: 'user', text: msg.userRecognizedText.trim(), id: `user-${msg.id}` });
-        }
-        if (msg.aiGeneratedText?.trim()) {
-          items.push({ role: 'ai', text: msg.aiGeneratedText.trim(), id: `ai-${msg.id}` });
-        }
-        return items;
-      });
-      setMessages(restored);
+      setMessages(restoreMessages(history));
 
       const wsUrl = resolveWebSocketUrl(session.webSocketUrl, session.sessionId);
       connectWithHandlers(session.sessionId, wsUrl);
@@ -453,7 +525,7 @@ export default function VoiceInterviewPage() {
       setError(error instanceof Error ? error.message : '恢复会话失败');
       setConnectionStatus('disconnected');
     }
-  }, [connectWithHandlers]);
+  }, [connectWithHandlers, navigate]);
 
   // Auto-start: 新建 or 恢复
   useEffect(() => {
@@ -464,6 +536,7 @@ export default function VoiceInterviewPage() {
       handlePhaseConfig({
         skillId: presetVoiceConfig.skillId,
         difficulty: presetVoiceConfig.difficulty,
+        customJdText: presetVoiceConfig.customJdText,
         techEnabled: presetVoiceConfig.techEnabled,
         projectEnabled: presetVoiceConfig.projectEnabled,
         hrEnabled: presetVoiceConfig.hrEnabled,
@@ -477,76 +550,54 @@ export default function VoiceInterviewPage() {
     }
   }, [handlePhaseConfig, handleResumeSession, presetVoiceConfig, resumeSessionId]);
 
-  // 麦克风音频持续发送给服务端做 ASR（手动提交模式下不需要 blockade，回声不会触发 LLM）
   const handleAudioData = (audioData: string) => {
-    if (wsRef.current && wsRef.current.isConnected()) {
-      wsRef.current.sendAudio(audioData);
-    } else {
-      setError('未连接到服务器，请刷新页面重试');
+    if (!isAiSpeakingRef.current && !pendingAnswer.current && !manualDraft.current) {
+      wsRef.current?.sendAudio(audioData);
     }
   };
 
-  const handleSpeechStart = () => {};
-  const handleSpeechEnd = () => {};
+  const recordingChanged = useCallback((enabled: boolean) => {
+    if (enabled) {
+      setError(null);
+      manualDraft.current = false;
+    }
+    setIsRecording(enabled);
+  }, []);
 
-  const handlePause = async (type: 'short' | 'long') => {
-    if (!sessionId) return;
-
-    if (type === 'short') {
-      setIsRecording(false);
-      pauseTimeoutRef.current = setTimeout(() => {
-        handleLongPause();
-      }, 5 * 60 * 1000);
-    } else {
-      await handleLongPause();
-    }
-  };
-
-  const handleLongPause = async () => {
-    endedByUserRef.current = true;
-    if (pauseTimeoutRef.current) {
-      clearTimeout(pauseTimeoutRef.current);
-      pauseTimeoutRef.current = null;
-    }
-    if (wsRef.current) {
-      wsRef.current.disconnect();
-    }
-    if (isRecording) {
-      setIsRecording(false);
-    }
-    if (!sessionId) return;
+  const finish = async (end: boolean) => {
+    if (!sessionId || leaving) return;
+    setLeaving(true);
+    setIsRecording(false);
     try {
-      await voiceInterviewApi.pauseSession(sessionId);
-      navigate('/interviews');
-    } catch (error) {
-      alert('暂停失败，请重试');
+      if (end) await voiceInterviewApi.endSession(sessionId);
+      else await voiceInterviewApi.pauseSession(sessionId);
+      endedByUserRef.current = true;
+      wsRef.current?.disconnect();
+      navigate(end ? '/voice-interview/' + sessionId + '/evaluation' : '/interviews', { replace: true });
+    } catch {
+      setLeaving(false);
+      setError(end ? '结束失败，请重试。' : '暂停失败，请重试。');
     }
   };
 
-  const handleEndInterview = async () => {
-    endedByUserRef.current = true;
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    if (wsRef.current) {
-      wsRef.current.disconnect();
-    }
-    if (sessionId) {
-      try {
-        await voiceInterviewApi.endSession(sessionId);
-      } catch (error) {
-        console.error('Failed to end session:', error);
-      }
-    }
-    navigate('/interviews');
+  const skipPlayback = () => {
+    audioPlayerRef.current?.pause();
+    if (drainCheckRef.current) clearInterval(drainCheckRef.current);
+    chunkQueueRef.current = [];
+    chunkPlaybackSourceRef.current?.stop();
+    isChunkPlayingRef.current = false;
+    setAiAudio('');
+    commitAiMessage(aiTextRef.current);
+    setAiSpeaking(false);
+    setIsSubmitting(false);
   };
 
   const handleCloseModal = () => {
-    navigate('/history');
+    navigate('/interviews');
   };
 
   // 提交按钮是否可用
-  const canSubmit = isRecording && !!userText.trim() && !isAiSpeaking && !isSubmitting && connectionStatus === 'connected';
+  const canSubmit = !leaving && !!userText.trim() && !isAiSpeaking && !isSubmitting && connectionStatus === 'connected';
 
   if (!autoStartRef.current && !presetVoiceConfig && !resumeSessionId) {
     return (
@@ -576,9 +627,10 @@ export default function VoiceInterviewPage() {
         />
 
         {error && (
-          <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 px-4 py-3 rounded-xl flex items-center gap-2">
+          <div role="status" className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 px-4 py-3 rounded-xl flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
             <span className="text-sm">{error}</span>
+            <button className="ml-auto text-sm underline" onClick={() => setError(null)}>关闭</button>
           </div>
         )}
 
@@ -638,25 +690,27 @@ export default function VoiceInterviewPage() {
                       >
                         {aiText || '思考中...'}
                       </motion.p>
-                    ) : userText ? (
-                      <motion.p
-                        key="user-active"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="text-lg md:text-xl font-medium text-primary-600 dark:text-primary-300 italic leading-relaxed"
-                      >
-                        {userText}
-                      </motion.p>
                     ) : (
-                      <motion.p
-                        key="idle"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="text-slate-500 dark:text-slate-400"
-                      >
-                        {isRecording ? '正在聆听，说完后点击"提交回答"...' : '点击麦克风开始发言'}
-                      </motion.p>
+                      <textarea
+                        aria-label="面试回答"
+                        className="w-full resize-y bg-transparent text-base leading-7 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg p-2"
+                        value={userText}
+                        rows={4}
+                        maxLength={4000}
+                        readOnly={isSubmitting || leaving}
+                        onChange={event => {
+                          manualDraft.current = true;
+                          setIsRecording(false);
+                          setUserText(event.target.value);
+                        }}
+                        onKeyDown={event => {
+                          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && canSubmit) {
+                            event.preventDefault();
+                            handleSubmitAnswer();
+                          }
+                        }}
+                        placeholder={isRecording ? '正在聆听，转写完成后可修改文字…' : '点击麦克风发言，或在这里输入回答。'}
+                      />
                     )}
                   </AnimatePresence>
                 </div>
@@ -664,25 +718,22 @@ export default function VoiceInterviewPage() {
             </div>
 
             <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5">
-              <div className="flex items-center justify-center gap-6">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
                 <button
-                  onClick={() => {
-                    const choice = window.confirm('暂停面试？\n确定 = 短暂停（5分钟）\n取消 = 离开并保存');
-                    handlePause(choice ? 'short' : 'long');
-                  }}
-                  disabled={connectionStatus !== 'connected'}
+                  onClick={() => finish(false)}
+                  disabled={leaving || isSubmitting || connectionStatus !== 'connected'}
                   className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
                   title="暂停"
                 >
-                  暂停
+                  暂停并退出
                 </button>
 
                 <AudioRecorder
                   isRecording={isRecording}
-                  onRecordingChange={setIsRecording}
+                  disabled={leaving || isSubmitting || isAiSpeaking || connectionStatus !== 'connected' || (manualDraft.current && !!userText)}
+                  onRecordingChange={recordingChanged}
+                  onError={setError}
                   onAudioData={handleAudioData}
-                  onSpeechStart={handleSpeechStart}
-                  onSpeechEnd={handleSpeechEnd}
                 />
 
                 <button
@@ -702,8 +753,8 @@ export default function VoiceInterviewPage() {
                 </button>
 
                 <button
-                  onClick={handleEndInterview}
-                  disabled={connectionStatus !== 'connected'}
+                  onClick={() => finish(true)}
+                  disabled={!sessionId || leaving || isSubmitting || endedByUserRef.current}
                   className="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50"
                   title="结束面试"
                 >
@@ -714,7 +765,11 @@ export default function VoiceInterviewPage() {
                 </button>
               </div>
               <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-3">
-                {isAiSpeaking ? '面试官正在回答...' : isSubmitting ? '正在思考...' : isRecording ? '说完后点击"提交回答"' : '点击麦克风发言'}
+                {isAiSpeaking ? (
+                  <button type="button" className="underline text-primary-600" onClick={skipPlayback}>
+                    跳过朗读，直接回答
+                  </button>
+                ) : isSubmitting ? '正在思考...' : isRecording ? '编辑转写文字会停止录音' : '可修改转写文字，按 Ctrl / ⌘ + Enter 提交'}
               </p>
             </div>
           </div>
@@ -737,10 +792,13 @@ export default function VoiceInterviewPage() {
           onEnded={() => {
             setAiSpeaking(false);
             setIsSubmitting(false);
-            clearPendingAiTextCommit();
             commitAiMessage(aiText.trim());
             setAiText('');
             setAiAudio('');
+          }}
+          onError={() => {
+            setError('音频播放失败，请查看文字问题。');
+            skipPlayback();
           }}
           onPlay={() => setAiSpeaking(true)}
           autoPlay

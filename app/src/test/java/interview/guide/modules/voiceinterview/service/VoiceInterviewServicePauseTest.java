@@ -50,7 +50,7 @@ class VoiceInterviewServicePauseTest {
         service = new VoiceInterviewService(
             sessionRepository,
             messageRepository,
-            null, redissonClient, new VoiceInterviewProperties(), null, user
+            null, redissonClient, new VoiceInterviewProperties(), null, user, null
         );
     }
 
@@ -59,11 +59,11 @@ class VoiceInterviewServicePauseTest {
         // Given
         Long sessionId = 1L;
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-            .id(sessionId)
+            .id(sessionId).userId("7")
             .status(VoiceInterviewSessionStatus.IN_PROGRESS)
             .build();
 
-        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+        when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(session));
         when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(redissonClient.getBucket(anyString())).thenReturn(bucket);
 
@@ -82,11 +82,11 @@ class VoiceInterviewServicePauseTest {
         // Given
         Long sessionId = 1L;
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-            .id(sessionId)
+            .id(sessionId).userId("7")
             .status(VoiceInterviewSessionStatus.COMPLETED)
             .build();
 
-        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+        when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(session));
 
         // When & Then
         assertThrows(BusinessException.class, () ->
@@ -99,14 +99,14 @@ class VoiceInterviewServicePauseTest {
         // Given
         Long sessionId = 1L;
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-            .id(sessionId)
+            .id(sessionId).userId("7")
             .status(VoiceInterviewSessionStatus.PAUSED)
             .roleType("ali-p8")
             .currentPhase(VoiceInterviewSessionEntity.InterviewPhase.TECH)
             .plannedDuration(30)
             .build();
 
-        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+        when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(session));
         when(sessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(redissonClient.getBucket(anyString())).thenReturn(bucket);
 
@@ -125,11 +125,11 @@ class VoiceInterviewServicePauseTest {
         // Given
         Long sessionId = 1L;
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-            .id(sessionId)
+            .id(sessionId).userId("7")
             .status(VoiceInterviewSessionStatus.IN_PROGRESS)
             .build();
 
-        when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+        when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(session));
 
         // When & Then
         assertThrows(BusinessException.class, () ->

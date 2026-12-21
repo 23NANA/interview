@@ -223,11 +223,13 @@ class VoiceInterviewServiceTest {
                     .plannedDuration(30)
                     .build();
 
-            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(session));
+            when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(session));
             when(sessionRepository.save(any(VoiceInterviewSessionEntity.class))).thenReturn(session);
 
             // When
             voiceInterviewService.endSession(sessionId.toString());
+            voiceInterviewService.endSession(sessionId.toString());
+            verify(producer, times(1)).sendEvaluateTask(sessionId.toString());
 
             // Then
             assertEquals(VoiceInterviewSessionEntity.InterviewPhase.COMPLETED, session.getCurrentPhase());
@@ -248,7 +250,7 @@ class VoiceInterviewServiceTest {
         void testEndSession_NotFound() {
             // Given
             Long sessionId = 999L;
-            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.empty());
+            when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.empty());
 
             // When & Then - 不应抛出异常
             assertDoesNotThrow(() -> voiceInterviewService.endSession(sessionId.toString()));
@@ -292,7 +294,7 @@ class VoiceInterviewServiceTest {
                     createMessage(sessionId, 2, "AI：你好，请自我介绍")
             );
 
-            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(pausedSession));
+            when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(pausedSession));
             when(sessionRepository.save(any(VoiceInterviewSessionEntity.class))).thenReturn(pausedSession);
             when(messageRepository.countBySessionId(sessionId)).thenReturn((long) history.size());
 
@@ -323,7 +325,7 @@ class VoiceInterviewServiceTest {
                     .status(VoiceInterviewSessionStatus.IN_PROGRESS)
                     .build();
 
-            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.of(inProgressSession));
+            when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.of(inProgressSession));
 
             // When & Then
             assertThrows(BusinessException.class, () ->
@@ -338,7 +340,7 @@ class VoiceInterviewServiceTest {
         void testResumeSession_SessionNotFound() {
             // Given
             Long sessionId = 999L;
-            when(sessionRepository.findByIdAndUserId(sessionId, "7")).thenReturn(Optional.empty());
+            when(sessionRepository.lockSession(sessionId)).thenReturn(Optional.empty());
 
             // When & Then
             assertThrows(BusinessException.class, () ->

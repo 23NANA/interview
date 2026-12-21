@@ -35,6 +35,9 @@ export default function InterviewHubPage() {
   const navigate = useNavigate();
 
   const config = useInterviewConfig({ autoLoad: false });
+  const [voicePhases, setVoicePhases] = useState({
+    techEnabled: true, projectEnabled: true, hrEnabled: true,
+  });
 
   // === 最近面试记录 ===
   const [recentInterviews, setRecentInterviews] = useState<RecentInterviewItem[]>([]);
@@ -61,7 +64,8 @@ export default function InterviewHubPage() {
         ...voiceSessions.map(s => ({
           id: `voice-${s.sessionId}`,
           type: 'voice' as const,
-          title: s.roleType || '语音面试',
+          title: s.roleType ? getTemplateName(s.roleType, allSkills) : '语音面试',
+          evaluateStatus: s.evaluateStatus,
           status: s.status,
           overallScore: null,
           createdAt: s.createdAt,
@@ -117,11 +121,10 @@ export default function InterviewHubPage() {
       navigate(`/voice-interview?${params.toString()}`, {
         state: {
           voiceConfig: {
+            customJdText: config.isCustomSkill ? config.customJdText : undefined,
             skillId: config.skillId,
             difficulty: config.difficulty,
-            techEnabled: true,
-            projectEnabled: true,
-            hrEnabled: true,
+            ...voicePhases,
             plannedDuration: config.plannedDuration,
             resumeId: config.resumeId,
             llmProvider: config.llmProvider,
@@ -465,6 +468,20 @@ export default function InterviewHubPage() {
                 {/* 语音面试 - 时长 */}
                 {config.mode === 'voice' && (
                   <div className="bg-slate-50/80 dark:bg-slate-900/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+                    <fieldset className="mb-4">
+                      <legend className="font-semibold text-sm text-slate-900 dark:text-white mb-2">面试环节</legend>
+                      <div className="flex flex-wrap gap-4 text-sm text-slate-700 dark:text-slate-200">
+                        {([['techEnabled', '技术问题'], ['projectEnabled', '项目深挖'], ['hrEnabled', 'HR 问题']] as const)
+                          .map(([key, label]) => (
+                            <label key={key} className="flex gap-2 items-center">
+                              <input type="checkbox" checked={voicePhases[key]}
+                                disabled={voicePhases[key] && Object.values(voicePhases).filter(Boolean).length === 1}
+                                onChange={() => setVoicePhases(prev => ({ ...prev, [key]: !prev[key] }))} />
+                              {label}
+                            </label>
+                          ))}
+                      </div>
+                    </fieldset>
                     <div className="flex items-center justify-between mb-3">
                       <p className="font-semibold text-sm text-slate-900 dark:text-white">计划面试时长</p>
                       <div className="text-2xl font-bold tabular-nums text-primary-600 dark:text-primary-400">
@@ -542,6 +559,8 @@ export default function InterviewHubPage() {
                   onClick={() => {
                     if (item.type === 'text') {
                       navigate(`/interviews/${item.id}`);
+                    } else if (item.voiceSessionId && ['PAUSED', 'IN_PROGRESS'].includes(item.status)) {
+                      navigate('/voice-interview', { state: { voiceSessionId: item.voiceSessionId } });
                     } else if (item.voiceSessionId) {
                       navigate(`/voice-interview/${item.voiceSessionId}/evaluation`);
                     }
@@ -573,6 +592,9 @@ export default function InterviewHubPage() {
                       <span className="text-xs text-slate-400 dark:text-slate-500">
                         {formatDateTime(item.createdAt)}
                       </span>
+                      {item.type === 'voice' && ['PAUSED', 'IN_PROGRESS'].includes(item.status) && (
+                        <span className="text-xs text-emerald-600 dark:text-emerald-400">继续面试</span>
+                      )}
                       {isEvaluating && (
                         <span className="flex items-center gap-1 text-xs text-blue-500">
                           <RefreshCw className="w-3 h-3 animate-spin" /> 评估中

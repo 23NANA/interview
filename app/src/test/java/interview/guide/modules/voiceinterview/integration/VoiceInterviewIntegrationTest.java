@@ -53,6 +53,9 @@ class VoiceInterviewIntegrationTest {
     @MockitoBean VoiceEvaluateStreamProducer producer;
 
 
+    @MockitoBean
+    private interview.guide.modules.resume.repository.ResumeRepository resumes;
+
     @Autowired
     private VoiceInterviewService voiceInterviewService;
 
@@ -67,6 +70,59 @@ class VoiceInterviewIntegrationTest {
         when(user.requireUserId()).thenReturn(7L);
         when(user.getUserId()).thenReturn(java.util.Optional.of(7L));
         when(redis.getBucket(anyString())).thenReturn(cache);
+    }
+
+    @Test
+    @DisplayName("断线暂停只影响本人的活动会话，恢复后保留已提交的回答")
+    void reconnectPersistence() {
+        Long id = voiceInterviewService.createSession(CreateSessionRequest.builder()
+                .skillId("java-backend").build()).getSessionId();
+        assertNull(voiceInterviewService.activeConnection(id, "8"));
+        voiceInterviewService.pauseDisconnected(id, "8");
+        assertFalse(voiceInterviewService.saveConnectedMessage(id, "8", "错误用户", "问题", null));
+        assertTrue(voiceInterviewService.saveConnectedMessage(id, "7", null, "问题一", null));
+        assertFalse(voiceInterviewService.saveConnectedMessage(id, "7", null, "重复开场", null));
+        assertTrue(voiceInterviewService.saveConnectedMessage(id, "7", "回答一", "问题二", null));
+        voiceInterviewService.pauseDisconnected(id, "7");
+        assertNull(voiceInterviewService.activeConnection(id, "7"));
+        assertFalse(voiceInterviewService.saveConnectedMessage(id, "7", "过期回答", "问题三", null));
+        voiceInterviewService.resumeSession(id.toString());
+        assertNotNull(voiceInterviewService.activeConnection(id, "7"));
+        var history = voiceInterviewService.historyForConnection(id, "7");
+        assertEquals(2, history.size());
+        assertEquals("回答一", history.get(1).getUserRecognizedText());
+        verifyNoInteractions(producer);
+    }
+
+    @Test
+    @DisplayName("达到题数后跳过未选环节，保存成功才切换阶段，最后一阶段不自动结束")
+    void phaseTransition() {
+        var tech = VoiceInterviewSessionEntity.InterviewPhase.TECH;
+        var hr = VoiceInterviewSessionEntity.InterviewPhase.HR;
+        Long id = voiceInterviewService.createSession(CreateSessionRequest.builder().skillId("java-backend")
+                .introEnabled(false).techEnabled(true).projectEnabled(false).hrEnabled(true).build()).getSessionId();
+        for (int i = 0; i < properties.getPhase().getTech().getMaxQuestions(); i++) {
+            assertTrue(voiceInterviewService.saveConnectedMessage(id, "7", i == 0 ? null : "回答", "问题" + i, tech));
+        }
+        var session = voiceInterviewService.activeConnection(id, "7");
+        var next = voiceInterviewService.phaseForReply(session, voiceInterviewService.historyForConnection(id, "7"));
+        assertEquals(hr, next);
+        assertEquals(tech, session.getCurrentPhase());
+        for (int i = 0; i < properties.getPhase().getHr().getMaxQuestions(); i++) {
+            assertTrue(voiceInterviewService.saveConnectedMessage(id, "7", "回答", "职业规划" + i, hr));
+        }
+        assertEquals(hr, voiceInterviewService.activeConnection(id, "7").getCurrentPhase());
+        assertEquals(hr, voiceInterviewService.phaseForReply(session, voiceInterviewService.historyForConnection(id, "7")));
+        verifyNoInteractions(producer);
+    }
+
+    @Test
+    @DisplayName("禁止绑定他人简历")
+    void rejectForeignResume() {
+        var request = CreateSessionRequest.builder().skillId("java-backend").resumeId(9L).build();
+        assertThrows(interview.guide.common.exception.BusinessException.class,
+                () -> voiceInterviewService.createSession(request));
+        verify(resumes).findByIdAndOwnerId(9L, 7L);
     }
 
     @Nested

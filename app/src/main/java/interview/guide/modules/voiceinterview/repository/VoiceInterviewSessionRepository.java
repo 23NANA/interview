@@ -3,6 +3,9 @@ package interview.guide.modules.voiceinterview.repository;
 import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionEntity;
 import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionEntity.InterviewPhase;
 import interview.guide.modules.voiceinterview.model.VoiceInterviewSessionStatus;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +18,10 @@ import java.util.Optional;
  */
 @Repository
 public interface VoiceInterviewSessionRepository extends JpaRepository<VoiceInterviewSessionEntity, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from VoiceInterviewSessionEntity s where s.id = ?1")
+    Optional<VoiceInterviewSessionEntity> lockSession(Long id);
 
     Optional<VoiceInterviewSessionEntity> findByIdAndUserId(Long id, String userId);
 

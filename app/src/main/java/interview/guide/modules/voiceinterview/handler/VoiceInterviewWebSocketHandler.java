@@ -12,7 +12,6 @@ import interview.guide.modules.voiceinterview.service.QwenAsrService;
 import interview.guide.modules.voiceinterview.service.QwenTtsService;
 import interview.guide.modules.voiceinterview.service.DashscopeLlmService;
 import interview.guide.modules.voiceinterview.service.VoiceInterviewService;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
@@ -29,7 +28,6 @@ import interview.guide.common.security.PlatformUserPrincipal;
 
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -75,6 +73,12 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
      */
     private final ExecutorService voicePipelineExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
+    private final Object[] lifecycleLocks = java.util.stream.IntStream.range(0, 64)
+            .mapToObj(i -> new Object()).toArray();
+    private Object lifecycleLock(String id) {
+        return lifecycleLocks[Math.floorMod(id.hashCode(), lifecycleLocks.length)];
+    }
+
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, SessionState> sessionStates = new ConcurrentHashMap<>();
     private final Map<String, byte[]> openingAudioCache = new ConcurrentHashMap<>();
@@ -104,81 +108,58 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
         return executor;
     }
 
-    @PostConstruct
-    void warmupOpeningAudioCache() {
-        voicePipelineExecutor.execute(() -> {
-            try {
-                VoiceInterviewProperties.OpeningConfig opening = voiceInterviewProperties.getOpening();
-                if (opening == null) {
-                    return;
-                }
-                LinkedHashSet<String> allTemplates = new LinkedHashSet<>();
-                if (opening.getSkillQuestions() != null) {
-                    allTemplates.addAll(opening.getSkillQuestions().values());
-                }
-                allTemplates.add(opening.getAlgorithmQuestion());
-                allTemplates.add(opening.getBackendQuestion());
-                for (String template : allTemplates) {
-                    preloadOpeningAudio(template);
-                }
-                log.info("Opening audio cache warmed: {} entries", openingAudioCache.size());
-            } catch (Exception e) {
-                log.warn("Opening audio cache warmup skipped: {}", e.getMessage());
-            }
-        });
-    }
-
-    private void preloadOpeningAudio(String text) {
-        if (text == null || text.isBlank()) {
-            return;
-        }
-        byte[] wavAudio = synthesizeToWav(text);
-        if (wavAudio.length > 0) {
-            openingAudioCache.put(text, wavAudio);
-        }
-    }
-
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         String sessionId = extractSessionId(session);
-        Authentication authentication = (Authentication) session.getPrincipal();
-        if (authentication == null
-            || !(authentication.getPrincipal() instanceof PlatformUserPrincipal principal)) {
-            session.close(CloseStatus.NOT_ACCEPTABLE.withReason("Authentication required"));
+        if (!sessionId.matches("[1-9][0-9]{0,17}") ||
+                !(session.getPrincipal() instanceof Authentication authentication) || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof PlatformUserPrincipal principal)) {
+            session.close(CloseStatus.POLICY_VIOLATION);
             return;
         }
-        VoiceInterviewSessionEntity ownedSession = interviewService.getSession(Long.valueOf(sessionId));
-        if (ownedSession == null
-            || !principal.userId().toString().equals(ownedSession.getUserId())) {
-            session.close(CloseStatus.POLICY_VIOLATION.withReason("Session access denied"));
-            return;
-        }
-
-        // Increase message size limits for audio streaming
-        // 1 second of PCM audio @ 16kHz, 16-bit = ~32KB raw, ~42KB base64
-        // Set limit to 256KB to allow some buffer and multiple messages
-        session.setTextMessageSizeLimit(256 * 1024); // 256KB
-        session.setBinaryMessageSizeLimit(256 * 1024); // 256KB
-
-        WebSocketSession safeSession = new ConcurrentWebSocketSessionDecorator(
-            session, WS_SEND_TIME_LIMIT_MS, WS_SEND_BUFFER_LIMIT_BYTES
-        );
-
-        sessions.put(sessionId, safeSession);
-        sessionStates.put(sessionId, new SessionState());
-        lastActivityTime.put(sessionId, System.currentTimeMillis());
-        log.info("WebSocket connection established for session: {}", sessionId);
-
-        try {
-            startDashScopeStt(sessionId, safeSession);
-
-            // 发送欢迎消息
+        String owner = principal.userId().toString();
+        synchronized (lifecycleLock(sessionId)) {
+            if (interviewService.activeConnection(Long.valueOf(sessionId), owner) == null) {
+                session.close(CloseStatus.POLICY_VIOLATION.withReason("Session unavailable"));
+                return;
+            }
+            session.setTextMessageSizeLimit(256 * 1024);
+            session.setBinaryMessageSizeLimit(256 * 1024);
+            WebSocketSession safeSession = new ConcurrentWebSocketSessionDecorator(
+                    session, WS_SEND_TIME_LIMIT_MS, WS_SEND_BUFFER_LIMIT_BYTES);
+            var state = new SessionState(owner, session.getId());
+            var old = sessions.put(sessionId, safeSession);
+            var previous = sessionStates.put(sessionId, state);
+            lastActivityTime.put(sessionId, System.currentTimeMillis());
+            if (old != null) {
+                stopConnection(previous);
+                try {
+                    old.close(CloseStatus.NORMAL.withReason("Replaced"));
+                } catch (Exception ignored) {
+                    log.warn("Previous voice connection already closed: {}", sessionId);
+                }
+            }
             sendMessage(safeSession, createWelcomeMessage());
-            // 自动开场：面试官先说开场语并直接提出第一个问题（仅首次连接、无历史消息时触发）
             triggerOpeningQuestionIfNeeded(sessionId, safeSession);
-        } catch (Exception e) {
-            log.error("Error establishing WebSocket connection for session {}", sessionId, e);
-            sendError(safeSession, "初始化语音识别失败: " + e.getMessage());
+            // 文字输入不依赖 ASR，首次收到音频时再建连。
+        }
+    }
+
+    private boolean isCurrent(String id, WebSocketSession socket) {
+        var current = sessions.get(id);
+        return current != null && current.getId().equals(socket.getId());
+    }
+
+    private void stopConnection(SessionState state) {
+        if (state == null) return;
+        Thread worker = state.getProcessingThread();
+        if (worker != null) worker.interrupt();
+        if (state.asrStarted.get()) {
+            try {
+                sttService.stopTranscription(state.connectionId);
+            } catch (Exception e) {
+                log.warn("Voice recognition cleanup failed: {}", e.getClass().getSimpleName());
+            }
         }
     }
 
@@ -210,7 +191,7 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
         try {
             if (session.isOpen()) {
                 session.sendMessage(new TextMessage(message));
-                log.debug("Message sent to session: {}", message.substring(0, Math.min(100, message.length())));
+                log.debug("Sent WebSocket payload, chars={}", message.length());
             } else {
                 log.warn("Session is closed, cannot send message");
             }
@@ -226,13 +207,13 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                     return;
                 }
 
-                List<String> history = getHistory(sessionId);
+                List<String> history = getHistory(sessionId, session, null);
                 if (history != null && !history.isEmpty()) {
                     // 已有历史对话（如重连/恢复），不重复开场
                     return;
                 }
 
-                VoiceInterviewSessionEntity sessionEntity = getSessionEntity(sessionId);
+                VoiceInterviewSessionEntity sessionEntity = getSessionEntity(sessionId, session);
                 if (sessionEntity == null) {
                     log.warn("Session entity not found when sending opening question: {}", sessionId);
                     return;
@@ -248,18 +229,21 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                 }
 
                 // 文本先行，保证前端立即可见
+                if (!saveMessage(sessionId, session, null, aiReply, sessionEntity.getCurrentPhase())) return;
                 sendTextMessage(session, aiReply);
-                saveMessage(sessionId, null, aiReply);
 
                 // 语音随后下发
                 byte[] wavAudio = getOpeningWavAudio(aiReply);
+                if (!isCurrent(sessionId, session)) return;
                 if (wavAudio.length > 0 && session.isOpen()) {
                     sendAudio(session, wavAudio, aiReply);
+                } else {
+                    textOnly(session);
                 }
 
                 log.info("Opening question sent for session {}", sessionId);
             } catch (Exception e) {
-                log.error("Failed to send opening question for session {}", sessionId, e);
+                log.error("Failed to send opening question for session {}: {}", sessionId, e.getClass().getSimpleName());
             }
         });
     }
@@ -276,8 +260,17 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
         return wav;
     }
 
+    private byte[] synthesizeSafely(String text) {
+        try {
+            return ttsService.synthesize(text);
+        } catch (RuntimeException ex) {
+            log.warn("Voice synthesis unavailable: {}", ex.getClass().getSimpleName());
+            return null;
+        }
+    }
+
     private byte[] synthesizeToWav(String text) {
-        byte[] pcm = ttsService.synthesize(text);
+        byte[] pcm = synthesizeSafely(text);
         if (pcm == null || pcm.length == 0) {
             return new byte[0];
         }
@@ -285,6 +278,12 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
     }
 
     private String buildOpeningQuestion(VoiceInterviewSessionEntity sessionEntity) {
+        if (sessionEntity.getCurrentPhase() == VoiceInterviewSessionEntity.InterviewPhase.HR) {
+            return "你好，欢迎参加面试。你为什么选择这个岗位？请结合一次实际经历谈谈。";
+        }
+        if (sessionEntity.getCurrentPhase() == VoiceInterviewSessionEntity.InterviewPhase.PROJECT) {
+            return DEFAULT_OPENING_QUESTION_BACKEND;
+        }
         String skillId = sessionEntity.getSkillId() != null ? sessionEntity.getSkillId() : "";
         VoiceInterviewProperties.OpeningConfig opening = voiceInterviewProperties.getOpening();
         Map<String, String> skillQuestions = opening != null ? opening.getSkillQuestions() : null;
@@ -314,15 +313,13 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         String sessionId = extractSessionId(session);
 
-        int messageSize = message.getPayload().length();
-        int messageSizeKB = messageSize / 1024;
-        log.info("[WebSocket] Received message: sessionId={}, size={}KB ({} bytes), limit={}KB",
-                sessionId, messageSizeKB, messageSize, session.getTextMessageSizeLimit() / 1024);
-
-        if (messageSizeKB > 200) {
-            log.warn("[WebSocket] Large message detected: {}KB", messageSizeKB);
+        synchronized (lifecycleLock(sessionId)) {
+            if (!isCurrent(sessionId, session)) return;
+            handleCurrentMessage(sessionId, sessions.get(sessionId), message);
         }
+    }
 
+    private void handleCurrentMessage(String sessionId, WebSocketSession session, TextMessage message) {
         try {
             JsonNode msg = objectMapper.readTree(message.getPayload());
             String type = msg.get("type").asText();
@@ -344,17 +341,17 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                     try {
                         handleControl(sessionId, objectMapper.treeToValue(msg, WebSocketControlMessage.class));
                     } catch (Exception e) {
-                        log.error("Error handling control message for session {}", sessionId, e);
-                        sendError(session, "控制消息处理失败: " + e.getMessage());
+                        log.error("Error handling control message for session {}: {}", sessionId, e.getClass().getSimpleName());
+                        sendError(session, "操作未完成，请重试");
                     }
                     break;
                 default:
-                    log.warn("Unknown message type: {} for session {}", type, sessionId);
+                    sendError(session, "不支持的消息类型");
             }
 
         } catch (Exception e) {
-            log.error("Error handling message for session {}", sessionId, e);
-            sendError(session, "消息处理失败: " + e.getMessage());
+            log.error("Error handling message for session {}: {}", sessionId, e.getClass().getSimpleName());
+            sendError(session, "消息格式有误，请重新提交");
         }
     }
 
@@ -374,35 +371,29 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
         String sessionId = extractSessionId(session);
-        try {
+        synchronized (lifecycleLock(sessionId)) {
+            if (!isCurrent(sessionId, session)) return;
             sessions.remove(sessionId);
-            SessionState removedState = sessionStates.remove(sessionId);
-            if (removedState != null) {
-                Thread t = removedState.getProcessingThread();
-                if (t != null) {
-                    t.interrupt();
-                }
-            }
             lastActivityTime.remove(sessionId);
+            var state = sessionStates.get(sessionId);
+            stopConnection(state);
+            // 短暂掉线保留 30 秒，超时仅暂停，绝不自动生成报告。
+            utteranceMergeScheduler.schedule(() -> pauseIfDisconnected(sessionId, state), 30, TimeUnit.SECONDS);
+        }
+    }
 
-            // Stop STT transcription
-            sttService.stopTranscription(sessionId);
-            log.info("WebSocket connection closed for session: {}, status: {}", sessionId, status);
-
-            // WebSocket 异常断开时自动结束会话，防止状态永远停留在 IN_PROGRESS
-            try {
-                interviewService.endSessionIfInProgress(sessionId);
-            } catch (Exception endEx) {
-                log.warn("Failed to auto-end session {} after disconnect: {}", sessionId, endEx.getMessage());
-            }
-        } catch (Exception e) {
-            log.error("Error cleaning up session {} after close", sessionId, e);
+    private void pauseIfDisconnected(String sessionId, SessionState state) {
+        synchronized (lifecycleLock(sessionId)) {
+            if (sessions.containsKey(sessionId) || !sessionStates.remove(sessionId, state)) return;
+            interviewService.pauseDisconnected(Long.valueOf(sessionId), state.owner);
         }
     }
 
     @Override
     public void handleTransportError(WebSocketSession session, Throwable exception) throws Exception {
-        log.error("WebSocket transport error for session {}", extractSessionId(session), exception);
+        log.warn("Voice transport error: {}", exception.getClass().getSimpleName());
+        afterConnectionClosed(session, CloseStatus.SERVER_ERROR);
+        if (session.isOpen()) session.close(CloseStatus.SERVER_ERROR);
     }
 
     /** 无会话、append 失败等均可重连 ASR */
@@ -414,35 +405,17 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
         return m.contains("No active session") || m.contains("ASR append failed");
     }
 
-    private void startDashScopeStt(String sessionId, WebSocketSession session) {
-        sttService.startTranscription(
-                sessionId,
-                text -> handleSttResult(sessionId, text, true),
-                text -> handleSttResult(sessionId, text, false),
-                error -> {
-                    log.error("STT error for session {}", sessionId, error);
-                    sendError(session, "语音识别失败: " + error.getMessage());
-                }
-        );
-    }
-
-    /**
-     * DashScope ASR 断线后重连（回调与首次 start 一致）
-     */
-    private void restartDashScopeStt(String sessionId) {
-        WebSocketSession session = sessions.get(sessionId);
-        if (session == null || !session.isOpen()) {
-            return;
-        }
-        sttService.restartTranscription(
-                sessionId,
-                text -> handleSttResult(sessionId, text, true),
-                text -> handleSttResult(sessionId, text, false),
-                error -> {
-                    log.error("STT error for session {}", sessionId, error);
-                    sendError(session, "语音识别失败: " + error.getMessage());
-                }
-        );
+    private void connectAsr(String id, WebSocketSession socket, SessionState state, boolean restart) {
+        int generation = ++state.asrGeneration;
+        java.util.function.Consumer<String> complete = text -> handleSttResult(id, socket, generation, text, true);
+        java.util.function.Consumer<String> partial = text -> handleSttResult(id, socket, generation, text, false);
+        java.util.function.Consumer<Throwable> failure = error -> {
+            if (isCurrent(id, socket) && state.asrGeneration == generation) {
+                sendError(socket, "语音识别暂时不可用，可直接输入文字回答");
+            }
+        };
+        if (restart) sttService.restartTranscription(state.connectionId, complete, partial, failure);
+        else sttService.startTranscription(state.connectionId, complete, partial, failure);
     }
 
     /**
@@ -464,63 +437,50 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
 
         try {
             byte[] audioData = Base64.getDecoder().decode(base64Audio);
+            if (audioData.length == 0 || audioData.length % 2 != 0 || audioData.length > 32_000) {
+                sendError(session, "录音格式异常，请重新开启麦克风");
+                return;
+            }
+            if (state == null || state.isProcessing().get()) return;
+            if (state.asrStarted.compareAndSet(false, true)) {
+                connectAsr(sessionId, session, state, false);
+            }
             log.debug("Received audio data for session {}, size: {} bytes", sessionId, audioData.length);
 
             try {
-                sttService.sendAudio(sessionId, audioData);
+                sttService.sendAudio(state.connectionId, audioData);
             } catch (IllegalStateException ex) {
                 if (shouldRecoverAsrConnection(ex)) {
                     log.warn("[Session: {}] ASR send failed ({}), restarting DashScope and retrying chunk",
-                            sessionId, ex.getMessage() != null ? ex.getMessage() : "unknown");
-                    restartDashScopeStt(sessionId);
-                    boolean sent = false;
-                    for (int i = 0; i < 15; i++) {
-                        try {
-                            Thread.sleep(80);
-                            sttService.sendAudio(sessionId, audioData);
-                            sent = true;
-                            break;
-                        } catch (IllegalStateException retry) {
-                            if (!shouldRecoverAsrConnection(retry)) {
-                                throw retry;
-                            }
-                        }
-                    }
-                    if (!sent) {
-                        log.error("[Session: {}] ASR still down after restart", sessionId);
-                        sendError(session, "语音识别连接中断，请刷新页面后重试");
-                    }
+                            sessionId, ex.getClass().getSimpleName());
+                    connectAsr(sessionId, session, state, true);
+                    // 新识别会话会缓存建连期间的音频，无需占用连接锁睡眠重试。
+                    sttService.sendAudio(state.connectionId, audioData);
                 } else {
                     throw ex;
                 }
             }
 
         } catch (Exception e) {
-            log.error("Error handling user audio for session {}", sessionId, e);
-            String errorMessage = getErrorMessage(e);
-            sendError(session, errorMessage);
+            log.error("Error handling user audio for session {}: {}", sessionId, e.getClass().getSimpleName());
+            sendError(session, "语音识别暂时不可用，可直接输入文字回答");
         }
     }
 
     /**
      * Handle STT result from callback (partial = live; final = committed segment for LLM).
      */
-    private void handleSttResult(String sessionId, String recognizedText, boolean isFinalSegment) {
-        WebSocketSession session = sessions.get(sessionId);
+    private void handleSttResult(String sessionId, WebSocketSession session, int generation,
+                                 String recognizedText, boolean isFinalSegment) {
         SessionState state = sessionStates.get(sessionId);
-
-        if (session == null || state == null) {
-            log.warn("Session or state not found: {}", sessionId);
-            return;
-        }
-
+        if (state == null || state.asrGeneration != generation || !isCurrent(sessionId, session)
+                || state.isProcessing().get() || state.isAiSpeakingOrCooldown()
+                || recognizedText == null || recognizedText.isBlank()) return;
         if (!isFinalSegment) {
             state.markSttActivity();
-            sendSubtitle(session, recognizedText, false);
+            sendSubtitle(session, state.getMergeBufferPreview() + recognizedText, false);
             return;
         }
-
-        log.debug("STT final segment for session {}: {}", sessionId, recognizedText);
         incrementCounter("app.voice.interview.asr.final_segments", "status", "received");
 
         // 合并多次 VAD 切段，等用户手动提交后统一触发 LLM
@@ -531,27 +491,29 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
     /**
      * 手动提交：获取 mergeBuffer 中累积的用户文本并触发 LLM 管线。
      */
-    private void flushMergedUtteranceToLlm(String sessionId) {
+    private void flushMergedUtteranceToLlm(String sessionId, String submitted) {
         WebSocketSession session = sessions.get(sessionId);
         SessionState state = sessionStates.get(sessionId);
         if (session == null || state == null || !session.isOpen()) {
             return;
         }
         if (!state.isProcessing().compareAndSet(false, true)) {
-            utteranceMergeScheduler.schedule(
-                    () -> flushMergedUtteranceToLlm(sessionId),
-                    400,
-                    TimeUnit.MILLISECONDS);
+            sendError(session, "上一轮仍在处理中，请稍候");
             return;
         }
         long mergeStartAt = state.getMergeStartedAt();
-        String userText = state.takeMergeBufferAndClear();
-        if (userText == null || userText.trim().isEmpty()) {
+        String transcript = state.takeMergeBufferAndClear();
+        String userText = submitted == null ? transcript : submitted.trim();
+        if (userText == null || userText.isBlank() || userText.length() > 4000) {
+            sendError(session, "请输入 1 至 4000 字的回答");
             state.isProcessing().set(false);
             return;
         }
         long mergeWaitMs = Math.max(0, System.currentTimeMillis() - mergeStartAt);
         recordTimerMillis("app.voice.interview.asr.merge_wait", mergeWaitMs, "status", "success");
+        // 丢弃本轮迟到的 ASR 回调，防止覆盖下一轮草稿。
+        state.asrGeneration++;
+        boolean stopRecognition = state.asrStarted.getAndSet(false);
         state.setAccumulatedText(userText);
         log.info("Merged user utterance for session {}, triggering LLM (length {})", sessionId, userText.length());
 
@@ -559,10 +521,12 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
         voicePipelineExecutor.execute(() -> {
             state.setProcessingThread(Thread.currentThread());
             try {
-                triggerLlmResponse(sessionId, session, state);
+                if (stopRecognition) sttService.stopTranscription(state.connectionId);
+                if (isCurrent(sessionId, session)) triggerLlmResponse(sessionId, session, state);
             } finally {
-                state.isProcessing().set(false);
+                state.aiSpeaking.set(false);
                 state.setProcessingThread(null);
+                state.isProcessing().set(false);
             }
         });
     }
@@ -589,16 +553,16 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                 return;
             }
 
-            log.info("Getting LLM response for session {}, text: {}", sessionId, userText);
+            log.debug("Processing voice answer: session={}, chars={}", sessionId, userText.length());
 
-            VoiceInterviewSessionEntity sessionEntity = getSessionEntity(sessionId);
+            VoiceInterviewSessionEntity sessionEntity = getSessionEntity(sessionId, session);
             if (sessionEntity == null) {
                 log.error("Session entity not found for session {}, cannot generate LLM response", sessionId);
                 sendError(session, "会话不存在，请重新开始面试");
                 return;
             }
 
-            List<String> conversationHistory = getHistory(sessionId);
+            List<String> conversationHistory = getHistory(sessionId, session, sessionEntity);
 
             long llmStartNanos = System.nanoTime();
             AtomicLong firstTokenAtNanos = new AtomicLong(0);
@@ -646,16 +610,15 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
 
                 recordTimerSinceNanos("app.voice.interview.llm.duration", llmStartNanos, "status", "success");
                 incrementCounter("app.voice.interview.llm.calls", "status", "success", "streaming", "true");
-                log.info("LLM response for session {}: '{}'", sessionId, aiReply);
 
                 if (!session.isOpen()) {
                     log.warn("WebSocket closed during LLM processing, discarding response for session {}", sessionId);
                     return;
                 }
 
+                if (!saveMessage(sessionId, session, userText, aiReply, sessionEntity.getCurrentPhase())) return;
                 sendSubtitle(session, userText, true);
                 sendTextMessage(session, aiReply);
-                saveMessage(sessionId, userText, aiReply);
 
                 // 按顺序收集所有 TTS 结果
                 if (!ttsFutures.isEmpty()) {
@@ -663,19 +626,23 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                     boolean chunkedEnabled = voiceInterviewProperties.isChunkedAudioEnabled();
 
                     if (chunkedEnabled) {
+                        boolean lastSent = false;
                         // 分块推送模式：每句 TTS 完成后立即推送
                         for (int i = 0; i < ttsFutures.size(); i++) {
                             try {
                                 byte[] pcm = ttsFutures.get(i).get();
                                 if (pcm != null && pcm.length > 0 && session.isOpen()) {
                                     byte[] wavAudio = convertPcmToWav(pcm);
-                                    sendAudioChunk(session, wavAudio, i, i == ttsFutures.size() - 1);
+                                    lastSent = i == ttsFutures.size() - 1;
+                                    sendAudioChunk(session, wavAudio, i, lastSent);
                                 }
                             } catch (Exception e) {
-                                log.warn("[Session: {}] TTS chunk {} failed: {}", sessionId, i, e.getMessage());
+                                log.warn("[Session: {}] TTS chunk {} failed: {}", sessionId, i, e.getClass().getSimpleName());
                             }
                         }
-                        recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status", "success");
+                        recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status",
+                                lastSent ? "success" : "failure");
+                        if (!lastSent) textOnly(session);
                     } else {
                         // 合并模式：收集所有 PCM 后合并为一个完整音频
                         List<byte[]> pcmChunks = new ArrayList<>();
@@ -688,10 +655,11 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                                     totalSize += pcm.length;
                                 }
                             } catch (Exception e) {
-                                log.warn("[Session: {}] TTS future failed for one sentence: {}", sessionId, e.getMessage());
+                                log.warn("[Session: {}] TTS future failed for one sentence: {}", sessionId, e.getClass().getSimpleName());
                             }
                         }
-                        recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status", "success");
+                        recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status",
+                                totalSize > 0 ? "success" : "failure");
 
                         if (!session.isOpen()) {
                             log.warn("WebSocket closed during TTS processing, discarding audio for session {}", sessionId);
@@ -710,38 +678,40 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
                                 sessionId, pcmChunks.size(), wavAudio.length);
                             sendAudio(session, wavAudio, aiReply);
                         } else {
-                            log.error("[Session: {}] All TTS calls returned empty audio", sessionId);
+                            textOnly(session);
                             incrementCounter("app.voice.interview.tts.empty_audio", "status", "empty");
                         }
                     }
+                } else {
+                    textOnly(session);
                 }
             } else {
                 aiReply = llmService.chat(userText, sessionEntity, conversationHistory);
                 recordTimerSinceNanos("app.voice.interview.llm.duration", llmStartNanos, "status", "success");
                 incrementCounter("app.voice.interview.llm.calls", "status", "success", "streaming", "false");
-                log.info("LLM response for session {}: '{}'", sessionId, aiReply);
 
                 if (!session.isOpen()) {
                     log.warn("WebSocket closed during LLM processing, discarding response for session {}", sessionId);
                     return;
                 }
 
+                if (!saveMessage(sessionId, session, userText, aiReply, sessionEntity.getCurrentPhase())) return;
                 sendSubtitle(session, userText, true);
                 sendTextMessage(session, aiReply);
-                saveMessage(sessionId, userText, aiReply);
 
                 long ttsStartNanos = System.nanoTime();
                 log.info("[Session: {}] Starting TTS synthesis for text (length: {})",
                     sessionId, aiReply.length());
-                byte[] aiAudio = ttsService.synthesize(aiReply);
-                recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status", "success");
+                byte[] aiAudio = synthesizeSafely(aiReply);
+                recordTimerSinceNanos("app.voice.interview.tts.duration", ttsStartNanos, "status",
+                        aiAudio == null || aiAudio.length == 0 ? "failure" : "success");
 
                 if (!session.isOpen()) {
                     return;
                 }
 
                 if (aiAudio == null || aiAudio.length == 0) {
-                    log.error("[Session: {}] TTS returned empty audio", sessionId);
+                    textOnly(session);
                     incrementCounter("app.voice.interview.tts.empty_audio", "status", "empty");
                 } else {
                     byte[] wavAudio = convertPcmToWav(aiAudio);
@@ -757,66 +727,38 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
             incrementCounter("app.voice.interview.turn.completed", "status", "success");
 
         } catch (Exception e) {
-            log.error("Error triggering LLM response for session {}", sessionId, e);
+            log.error("Error triggering LLM response for session {}: {}", sessionId, e.getClass().getSimpleName());
             state.aiSpeaking.set(false);
             recordTimerSinceNanos("app.voice.interview.turn.duration", turnStartNanos, "status", "failure");
             incrementCounter("app.voice.interview.turn.completed", "status", "failure");
             incrementCounter("app.voice.interview.errors", "stage", "turn");
             if (session.isOpen()) {
-                sendError(session, "AI响应失败: " + e.getMessage());
+                sendError(session, e instanceof DashscopeLlmService.VoiceModelException
+                        ? e.getMessage() : "本次回答处理失败，请重试");
             }
         }
     }
 
-    /**
-     * Convert exception to user-friendly error message
-     */
-    private String getErrorMessage(Exception e) {
-        Throwable cause = e.getCause();
-
-        // Check for specific Aliyun errors
-        if (cause != null) {
-            String message = cause.getMessage();
-            if (message != null) {
-                if (message.contains("403") || message.contains("ACCESS_DENIED")) {
-                    return "阿里云语音服务认证失败：AccessKey 无效或已过期。请在 .env 文件中配置正确的 ALIYUN_ACCESS_KEY";
-                }
-                if (message.contains("timeout") || message.contains("channel inactive")) {
-                    return "阿里云语音服务连接超时。请检查网络连接或稍后重试";
-                }
-            }
-        }
-
-        // Default error message
-        return "语音处理失败：" + e.getMessage();
+    private void textOnly(WebSocketSession session) {
+        sendMessage(session, toJson(Map.of("type", "control", "action", "text_only",
+                "message", "语音合成暂时不可用，已显示文字问题")));
     }
 
-    /**
-     * Handle control message (end_interview, start_phase)
-     */
     private void handleControl(String sessionId, WebSocketControlMessage control) {
-        log.info("Control message for session {}: action={}, phase={}",
-                sessionId, control.getAction(), control.getPhase());
-
         switch (control.getAction()) {
             case "submit":
-                // 文本提交：前端可能通过 data.text 传入用户输入的文本（非语音识别）
-                if (control.getData() != null) {
-                    Object textObj = control.getData().get("text");
-                    if (textObj instanceof String text && !text.isBlank()) {
-                        SessionState state = sessionStates.get(sessionId);
-                        if (state != null) {
-                            state.appendFinalSttSegment(text);
-                        }
-                    }
+                Object text = control.getData() == null ? null : control.getData().get("text");
+                if (text != null && !(text instanceof String)) {
+                    sendError(sessions.get(sessionId), "回答必须是文字");
+                    return;
                 }
-                flushMergedUtteranceToLlm(sessionId);
+                flushMergedUtteranceToLlm(sessionId, (String) text);
                 break;
             case "end_interview":
-                interviewService.endSession(sessionId);
+                interviewService.endConnectedSession(Long.valueOf(sessionId), sessionStates.get(sessionId).owner);
                 break;
             case "start_phase":
-                interviewService.startPhase(sessionId, control.getPhase());
+                sendError(sessions.get(sessionId), "面试阶段将根据已选环节自动切换");
                 break;
         }
     }
@@ -941,36 +883,23 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
      * 处理暂停超时 - 保存状态并断开连接
      */
     private void handlePauseTimeout(String sessionId) {
-        WebSocketSession session = sessions.get(sessionId);
-
-        try {
-            if (session != null && session.isOpen()) {
-                sendMessage(session, toJson(Map.of(
-                    "type", "control",
-                    "action", "pause_timeout",
-                    "message", "会话因超时已暂停,可在历史记录中恢复",
-                    "timestamp", System.currentTimeMillis()
-                )));
-            }
-
-            // 2. Save session state to database
-            interviewService.pauseSession(sessionId, "timeout");
-
-            // 3. Close WebSocket connection
-            if (session != null && session.isOpen()) {
-                session.close(CloseStatus.GOING_AWAY);
-            }
-
-            // 4. Cleanup - Stop ASR session to prevent resource leak
-            sttService.stopTranscription(sessionId);
+        synchronized (lifecycleLock(sessionId)) {
+            WebSocketSession session = sessions.get(sessionId);
+            if (session == null || System.currentTimeMillis() - lastActivityTime.getOrDefault(sessionId,
+                    System.currentTimeMillis()) < PAUSE_TIMEOUT_MS) return;
+            var state = sessionStates.get(sessionId);
+            interviewService.pauseDisconnected(Long.valueOf(sessionId), state.owner);
+            sendMessage(session, toJson(Map.of("type", "control", "action", "pause_timeout",
+                    "message", "会话因超时已暂停，可在历史记录中恢复")));
             sessions.remove(sessionId);
             sessionStates.remove(sessionId);
             lastActivityTime.remove(sessionId);
-
-            log.info("Session {} paused due to timeout", sessionId);
-
-        } catch (Exception e) {
-            log.error("Error handling pause timeout for session {}", sessionId, e);
+            stopConnection(state);
+            try {
+                session.close(CloseStatus.NORMAL);
+            } catch (Exception e) {
+                log.warn("Failed to close idle websocket: {}", sessionId);
+            }
         }
     }
 
@@ -987,50 +916,40 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
      * Get chat history for session
      * Load conversation history from database
      */
-    private List<String> getHistory(String sessionId) {
-        try {
-            List<VoiceInterviewMessageEntity> messages = interviewService.getConversationHistory(sessionId);
-            List<String> history = new ArrayList<>();
+    private List<String> getHistory(String id, WebSocketSession socket, VoiceInterviewSessionEntity forReply) {
+        var state = sessionStates.get(id);
+        if (state == null || !isCurrent(id, socket)) return List.of();
+        var messages = interviewService.historyForConnection(Long.valueOf(id), state.owner);
+        if (forReply != null) {
+            // 虚拟线程拿到的是独立会话快照。数据库阶段在保存本轮问答时更新。
+            var phase = interviewService.phaseForReply(forReply, messages);
+            if (phase != null) forReply.setCurrentPhase(phase);
+        }
+        List<String> history = new ArrayList<>();
+        for (VoiceInterviewMessageEntity msg : messages) {
+            if (msg.getUserRecognizedText() != null) history.add("用户：" + msg.getUserRecognizedText());
+            if (msg.getAiGeneratedText() != null) history.add("AI：" + msg.getAiGeneratedText());
+        }
+        return history;
+    }
 
-            for (VoiceInterviewMessageEntity msg : messages) {
-                if (msg.getUserRecognizedText() != null && !msg.getUserRecognizedText().isEmpty()) {
-                    history.add("用户：" + msg.getUserRecognizedText());
-                }
-                if (msg.getAiGeneratedText() != null && !msg.getAiGeneratedText().isEmpty()) {
-                    history.add("AI：" + msg.getAiGeneratedText());
-                }
+    private VoiceInterviewSessionEntity getSessionEntity(String id, WebSocketSession socket) {
+        var state = sessionStates.get(id);
+        if (state == null || !isCurrent(id, socket)) return null;
+        return interviewService.activeConnection(Long.valueOf(id), state.owner);
+    }
+
+    private boolean saveMessage(String id, WebSocketSession socket, String userText, String aiText,
+                                VoiceInterviewSessionEntity.InterviewPhase phase) {
+        synchronized (lifecycleLock(id)) {
+            if (!isCurrent(id, socket)) return false;
+            boolean saved = interviewService.saveConnectedMessage(Long.valueOf(id), sessionStates.get(id).owner,
+                    userText, aiText, phase);
+            if (!saved && userText != null) sendError(socket, "会话状态已变化，回答未保存，请返回面试记录核对");
+            if (saved && phase != null) {
+                sendMessage(socket, toJson(Map.of("type", "control", "action", "phase", "phase", phase.name())));
             }
-
-            log.debug("Loaded {} messages from history for session {}", history.size(), sessionId);
-            return history;
-        } catch (Exception e) {
-            log.error("Error loading conversation history for session {}", sessionId, e);
-            return new ArrayList<>();
-        }
-    }
-
-    /**
-     * Get session entity from database
-     */
-    private VoiceInterviewSessionEntity getSessionEntity(String sessionId) {
-        try {
-            Long sessionIdLong = Long.parseLong(sessionId);
-            return interviewService.getSession(sessionIdLong);
-        } catch (NumberFormatException e) {
-            log.error("Invalid session ID format: {}", sessionId);
-            return null;
-        }
-    }
-
-    /**
-     * Save message to database
-     */
-    private void saveMessage(String sessionId, String userText, String aiText) {
-        try {
-            interviewService.saveMessage(sessionId, userText, aiText);
-            log.debug("Message saved to database for session: {}", sessionId);
-        } catch (Exception e) {
-            log.error("Error saving message for session {}", sessionId, e);
+            return saved;
         }
     }
 
@@ -1103,6 +1022,16 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
      * Internal class to hold session state
      */
     private static class SessionState {
+        private final String owner;
+        private final String connectionId;
+        private final AtomicBoolean asrStarted = new AtomicBoolean();
+        private volatile int asrGeneration;
+
+        SessionState(String owner, String connectionId) {
+            this.owner = owner;
+            this.connectionId = connectionId;
+        }
+
         private final AtomicReference<String> accumulatedText = new AtomicReference<>("");
         private final AtomicBoolean processing = new AtomicBoolean(false);
         /** AI 正在播放 TTS 音频，期间丢弃麦克风回声 */
@@ -1126,9 +1055,10 @@ public class VoiceInterviewWebSocketHandler extends TextWebSocketHandler impleme
             mergeBuffer.updateAndGet(prev -> {
                 if (prev == null || prev.isEmpty()) {
                     mergeStartedAt.set(System.currentTimeMillis());
-                    return s;
+                    return s.substring(0, Math.min(4000, s.length()));
                 }
-                return prev + s;
+                if (prev.length() >= 4000) return prev;
+                return prev + s.substring(0, Math.min(s.length(), 4000 - prev.length()));
             });
             markSttActivity();
         }

@@ -158,30 +158,7 @@ public class QwenAsrService {
         synchronized (lockForSession(sessionId)) {
             log.info("[Session: {}] Restarting DashScope ASR (stop + start)", sessionId);
             stopTranscription(sessionId);
-            try {
-                Thread.sleep(200);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
             startTranscriptionLocked(sessionId, onFinal, onPartial, onError);
-
-            // Verify reconnection succeeded
-            for (int attempt = 0; attempt < 10; attempt++) {
-                try {
-                    Thread.sleep(100);
-                    AsrSession newSession = sessions.get(sessionId);
-                    if (newSession != null && newSession.getConversation() != null) {
-                        log.info("[Session: {}] ASR reconnection verified successfully", sessionId);
-                        return;
-                    }
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    log.warn("[Session: {}] ASR reconnection verification interrupted", sessionId);
-                    return;
-                }
-            }
-
-            log.warn("[Session: {}] ASR reconnection may not be fully ready after 1 second", sessionId);
         }
     }
 
@@ -236,7 +213,8 @@ public class QwenAsrService {
             conversationRef.set(conversation);
 
             // Store session in map BEFORE connecting to ensure hasActiveSession() returns true
-            sessions.put(sessionId, new AsrSession(conversation, onFinal, onPartial, onError));
+            AsrSession pending = new AsrSession(conversation, onFinal, onPartial, onError);
+            sessions.put(sessionId, pending);
 
             // Connect to server asynchronously (non-blocking)
             Thread connectionThread = new Thread(() -> {
@@ -259,7 +237,12 @@ public class QwenAsrService {
                             .build();
 
                     // Update session with configuration
+                    if (sessions.get(sessionId) != pending) {
+                        conversation.close();
+                        return;
+                    }
                     conversation.updateSession(config);
+                    pending.flushAudio();
 
                     log.info("[Session: {}] Transcription session started successfully", sessionId);
 
@@ -310,7 +293,7 @@ public class QwenAsrService {
             String audioBase64 = Base64.getEncoder().encodeToString(audioData);
 
             // Send to ASR service
-            session.getConversation().appendAudio(audioBase64);
+            session.appendAudio(audioBase64);
 
             log.trace("[Session: {}] Sent {} bytes of audio data", sessionId, audioData.length);
 
@@ -346,13 +329,13 @@ public class QwenAsrService {
                 log.error("[Session: {}] Thread interrupted while ending session", sessionId, e);
                 Thread.currentThread().interrupt();
             } catch (Exception e) {
-                log.warn("[Session: {}] Error while ending session (may already be closed): {}", sessionId, e.getMessage());
+                log.warn("[Session: {}] Error while ending session (may already be closed): {}", sessionId, e.getClass().getSimpleName());
             }
 
             try {
                 session.getConversation().close();
             } catch (Exception e) {
-                log.debug("[Session: {}] Connection already closed: {}", sessionId, e.getMessage());
+                log.debug("[Session: {}] Connection already closed: {}", sessionId, e.getClass().getSimpleName());
             }
         }
     }
@@ -435,8 +418,8 @@ public class QwenAsrService {
                     String emotion = transcriptObj.has("emotion") ?
                             transcriptObj.get("emotion").getAsString() : "neutral";
 
-                    log.debug("[Session: {}] Transcription completed - language: {}, emotion: {}, text: {}",
-                            sessionId, language, emotion, transcript);
+                    log.debug("[Session: {}] Transcription completed - language: {}, emotion: {}, chars: {}",
+                            sessionId, language, emotion, transcript.length());
 
                     onFinal.accept(transcript);
                     break;
@@ -454,7 +437,7 @@ public class QwenAsrService {
                     String errorMessage = errorObj.has("message") ? errorObj.get("message").getAsString() : "Unknown error";
 
                     String fullErrorMessage = String.format("ASR Error [%s/%s]: %s", errorType, errorCode, errorMessage);
-                    log.error("[Session: {}] {}", sessionId, fullErrorMessage);
+                    log.error("[Session: {}] ASR provider error", sessionId);
 
                     onError.accept(new RuntimeException(fullErrorMessage));
                     break;
@@ -464,19 +447,19 @@ public class QwenAsrService {
                     break;
 
                 case "conversation.item.input_audio_transcription.failed":
-                    log.error("[Session: {}] ASR transcription failed (single utterance): {}", sessionId, message);
+                    log.error("[Session: {}] ASR transcription failed (single utterance)", sessionId);
                     break;
 
                 default:
                     if (eventType != null && eventType.contains("transcription")) {
-                        log.debug("[Session: {}] Unhandled transcription-related event: {}", sessionId, message);
+                        log.debug("[Session: {}] Unhandled transcription-related event", sessionId);
                     } else {
                         log.trace("[Session: {}] Unhandled event type: {}", sessionId, eventType);
                     }
             }
 
         } catch (Exception e) {
-            log.error("[Session: {}] Error processing server event", sessionId, e);
+            log.error("[Session: {}] Invalid provider event: {}", sessionId, e.getClass().getSimpleName());
             onError.accept(e);
         }
     }
@@ -494,7 +477,7 @@ public class QwenAsrService {
         if (text != null && !text.isBlank()) {
             onPartial.accept(text);
         } else {
-            log.trace("[Session: {}] Partial ASR event without extractable text: {}", sessionId, message);
+            log.trace("[Session: {}] Partial ASR event without extractable text", sessionId);
         }
     }
 
@@ -554,7 +537,28 @@ public class QwenAsrService {
     /**
      * Internal class to hold session data.
      */
-    private static class AsrSession {
+    static class AsrSession {
+        private final java.util.ArrayDeque<String> queued = new java.util.ArrayDeque<>();
+        private int queuedChars;
+        private boolean ready;
+
+        synchronized void appendAudio(String audio) throws Exception {
+            if (ready) {
+                conversation.appendAudio(audio);
+            } else {
+                // 在异步建连期间保留约 5 秒 PCM，避免首句丢失或反复重连。
+                if (queuedChars + audio.length() > 220_000) throw new IllegalStateException("ASR not ready");
+                queued.addLast(audio);
+                queuedChars += audio.length();
+            }
+        }
+
+        synchronized void flushAudio() throws Exception {
+            while (!queued.isEmpty()) conversation.appendAudio(queued.removeFirst());
+            queuedChars = 0;
+            ready = true;
+        }
+
         private final OmniRealtimeConversation conversation;
         private final Consumer<String> onFinal;
         private final Consumer<String> onPartial;

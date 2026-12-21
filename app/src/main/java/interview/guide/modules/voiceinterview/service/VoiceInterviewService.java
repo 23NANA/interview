@@ -20,7 +20,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
+import interview.guide.modules.resume.repository.ResumeRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
@@ -52,6 +56,8 @@ public class VoiceInterviewService {
     private final VoiceEvaluateStreamProducer voiceEvaluateStreamProducer;
     private final interview.guide.modules.user.service.CurrentUserService currentUserService;
 
+    private final ResumeRepository resumeRepository;
+
     private static final String SESSION_CACHE_KEY_PREFIX = "voice:interview:session:";
     private static final int CACHE_TTL_HOURS = 1;
 
@@ -64,13 +70,20 @@ public class VoiceInterviewService {
      */
     @Transactional
     public SessionResponseDTO createSession(CreateSessionRequest request) {
+        Long owner = currentUserService.requireUserId();
+        if (request.getResumeId() != null && resumeRepository.findByIdAndOwnerId(request.getResumeId(), owner).isEmpty()) {
+            throw new BusinessException(ErrorCode.RESUME_NOT_FOUND);
+        }
+        if (determineFirstPhase(request) == VoiceInterviewSessionEntity.InterviewPhase.COMPLETED) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "请至少选择一个面试环节");
+        }
         String effectiveSkillId = request.getSkillId() != null ? request.getSkillId() : InterviewDefaults.SKILL_ID;
         String effectiveLlmProvider = (request.getLlmProvider() != null && !request.getLlmProvider().isBlank())
             ? request.getLlmProvider()
             : properties.getLlmProvider();
 
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
-                .userId(currentUserId())
+                .userId(owner.toString())
                 .roleType(effectiveSkillId)
                 .skillId(effectiveSkillId)
                 .difficulty(request.getDifficulty() != null ? request.getDifficulty() : InterviewDefaults.DIFFICULTY)
@@ -94,42 +107,61 @@ public class VoiceInterviewService {
         return buildSessionResponse(saved);
     }
 
-    /**
-     * 仅当会话处于 IN_PROGRESS 状态时结束，用于 WebSocket 异常断开的兜底。
-     * 正常结束的 endSession 已设为 COMPLETED，此方法不会重复操作。
-     */
+    /** 延迟断线处理运行在调度线程，使用建连时验证的用户身份。 */
     @Transactional
-    public void endSessionIfInProgress(String sessionId) {
-        Long sessionIdLong = parseSessionId(sessionId);
-        VoiceInterviewSessionEntity session = sessionRepository.findById(sessionIdLong).orElse(null);
-        if (session == null || session.getStatus() != VoiceInterviewSessionStatus.IN_PROGRESS) {
-            return;
-        }
-        log.info("Auto-ending IN_PROGRESS session {} after WebSocket disconnect", sessionId);
-        endSession(session);
+    public void pauseDisconnected(Long id, String owner) {
+        sessionRepository.lockSession(id)
+            .filter(s -> owner.equals(s.getUserId()) && s.getStatus() == VoiceInterviewSessionStatus.IN_PROGRESS)
+            .ifPresent(s -> {
+                s.setStatus(VoiceInterviewSessionStatus.PAUSED);
+                s.setPausedAt(LocalDateTime.now());
+                invalidateSessionCache(id);
+            });
     }
 
-    /**
-     * End interview session and update status
-     * 结束面试会话并更新状态
-     *
-     * @param sessionId Session ID (String format, will be converted to Long)
-     */
+    public VoiceInterviewSessionEntity activeConnection(Long id, String owner) {
+        return sessionRepository.findByIdAndUserId(id, owner)
+                .filter(s -> s.getStatus() == VoiceInterviewSessionStatus.IN_PROGRESS).orElse(null);
+    }
+
+    public List<VoiceInterviewMessageEntity> historyForConnection(Long id, String owner) {
+        if (sessionRepository.findByIdAndUserId(id, owner).isEmpty()) {
+            throw new BusinessException(ErrorCode.VOICE_SESSION_NOT_FOUND);
+        }
+        return messageRepository.findBySessionIdOrderBySequenceNumAsc(id);
+    }
+
     @Transactional
     public void endSession(String sessionId) {
-        Long sessionIdLong = parseSessionId(sessionId);
-        VoiceInterviewSessionEntity session = getSession(sessionIdLong);
+        Long id = parseSessionId(sessionId);
+        if (id == null) return;
+        String owner = currentUserId();
+        sessionRepository.lockSession(id).filter(s -> owner.equals(s.getUserId()))
+            .ifPresent(this::endSession);
+    }
 
-        if (session == null) {
-            log.warn("Session not found: {}", sessionId);
+    @Transactional
+    public void endConnectedSession(Long id, String owner) {
+        sessionRepository.lockSession(id).filter(s -> owner.equals(s.getUserId()))
+            .ifPresent(this::endSession);
+    }
+
+    private void enqueueAfterCommit(Long id) {
+        Runnable send = () -> voiceEvaluateStreamProducer.sendEvaluateTask(id.toString());
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            send.run();
             return;
         }
-
-        endSession(session);
-        voiceEvaluateStreamProducer.sendEvaluateTask(sessionId);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() {
+                send.run();
+            }
+        });
     }
 
     private void endSession(VoiceInterviewSessionEntity session) {
+        if (session.getStatus() != VoiceInterviewSessionStatus.IN_PROGRESS
+                && session.getStatus() != VoiceInterviewSessionStatus.PAUSED) return;
         session.setEndTime(LocalDateTime.now());
         session.setCurrentPhase(VoiceInterviewSessionEntity.InterviewPhase.COMPLETED);
         session.setStatus(VoiceInterviewSessionStatus.COMPLETED);
@@ -139,6 +171,7 @@ public class VoiceInterviewService {
         sessionRepository.save(session);
         invalidateSessionCache(session.getId());
 
+        enqueueAfterCommit(session.getId());
         log.info("Ended voice interview session: {}, duration: {} seconds, evaluation triggered",
                 session.getId(), session.getActualDuration());
     }
@@ -247,6 +280,46 @@ public class VoiceInterviewService {
             return;
         }
 
+        persistMessage(session, userText, aiText);
+    }
+
+    /** 仅为下一道问题选择阶段，等本轮成功后才推进会话。 */
+    public VoiceInterviewSessionEntity.InterviewPhase phaseForReply(VoiceInterviewSessionEntity session,
+                                                                      List<VoiceInterviewMessageEntity> messages) {
+        var current = session.getCurrentPhase();
+        var questions = messages.stream()
+                .filter(m -> m.getPhase() == current && m.getAiGeneratedText() != null)
+                .toList();
+        if (questions.isEmpty()) return current;
+        LocalDateTime start = questions.getFirst().getTimestamp();
+        if (start == null) return current;
+        if (session.getResumedAt() != null && session.getResumedAt().isAfter(start)) {
+            start = session.getResumedAt();
+        }
+        if (!shouldTransitionToNextPhase(session, start, questions.size())) return current;
+        var next = getNextPhase(session);
+        return next == VoiceInterviewSessionEntity.InterviewPhase.COMPLETED ? current : next;
+    }
+
+    @Transactional
+    public boolean saveConnectedMessage(Long id, String owner, String userText, String aiText,
+                                        VoiceInterviewSessionEntity.InterviewPhase questionPhase) {
+        var session = sessionRepository.lockSession(id).filter(s -> owner.equals(s.getUserId())
+            && s.getStatus() == VoiceInterviewSessionStatus.IN_PROGRESS).orElse(null);
+        if (session == null) return false;
+        if (userText == null && messageRepository.countBySessionId(id) > 0) return false;
+        if (questionPhase != null && session.getCurrentPhase() != questionPhase) {
+            if (questionPhase == VoiceInterviewSessionEntity.InterviewPhase.COMPLETED
+                    || questionPhase != getNextPhase(session)) return false;
+            session.setCurrentPhase(questionPhase);
+            invalidateSessionCache(id);
+        }
+        persistMessage(session, userText, aiText);
+        return true;
+    }
+
+    private void persistMessage(VoiceInterviewSessionEntity session, String userText, String aiText) {
+        Long sessionIdLong = session.getId();
         VoiceInterviewMessageEntity message = VoiceInterviewMessageEntity.builder()
                 .sessionId(sessionIdLong)
                 .messageType("DIALOGUE")
@@ -258,7 +331,7 @@ public class VoiceInterviewService {
 
         messageRepository.save(message);
         log.debug("Saved message for session: {}, phase: {}, sequence: {}",
-                sessionId, session.getCurrentPhase(), message.getSequenceNum());
+                sessionIdLong, session.getCurrentPhase(), message.getSequenceNum());
     }
 
     /**
@@ -303,7 +376,10 @@ public class VoiceInterviewService {
     public void pauseSession(String sessionId, String reason) {
         Long sessionIdLong = parseSessionId(sessionId);
 
-        VoiceInterviewSessionEntity session = requireOwnedSession(sessionIdLong);
+        String owner = currentUserId();
+        VoiceInterviewSessionEntity session = sessionRepository.lockSession(sessionIdLong)
+            .filter(s -> owner.equals(s.getUserId()))
+            .orElseThrow(() -> new BusinessException(ErrorCode.VOICE_SESSION_NOT_FOUND));
 
         if (session.getStatus() != VoiceInterviewSessionStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.BAD_REQUEST,
@@ -331,7 +407,10 @@ public class VoiceInterviewService {
     public SessionResponseDTO resumeSession(String sessionId) {
         Long sessionIdLong = parseSessionId(sessionId);
 
-        VoiceInterviewSessionEntity session = requireOwnedSession(sessionIdLong);
+        String owner = currentUserId();
+        VoiceInterviewSessionEntity session = sessionRepository.lockSession(sessionIdLong)
+            .filter(s -> owner.equals(s.getUserId()))
+            .orElseThrow(() -> new BusinessException(ErrorCode.VOICE_SESSION_NOT_FOUND));
 
         if (session.getStatus() != VoiceInterviewSessionStatus.PAUSED) {
             throw new BusinessException(ErrorCode.BAD_REQUEST,
@@ -537,27 +616,30 @@ public class VoiceInterviewService {
     /**
      * Update evaluation status on session entity (shared by Producer/Consumer/Controller)
      */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updateEvaluateStatus(Long sessionId, AsyncTaskStatus status, String error) {
-        try {
-            sessionRepository.findById(sessionId).ifPresent(session -> {
-                session.setEvaluateStatus(status);
-                session.setEvaluateError(error);
-                sessionRepository.save(session);
-                log.debug("Evaluation status updated: sessionId={}, status={}", sessionId, status);
-            });
-        } catch (Exception e) {
-            log.error("Failed to update evaluation status: sessionId={}, status={}, error={}",
-                    sessionId, status, e.getMessage(), e);
-        }
+        sessionRepository.lockSession(sessionId).ifPresent(session -> {
+            if (session.getEvaluateStatus() == AsyncTaskStatus.COMPLETED) return;
+            session.setEvaluateStatus(status);
+            session.setEvaluateError(error == null ? null : "评估生成失败，请稍后重试");
+            invalidateSessionCache(sessionId);
+        });
     }
 
-    /**
-     * Trigger async evaluation for a session (called by Controller)
-     */
     @Transactional
     public void triggerEvaluation(Long sessionId) {
-        updateEvaluateStatus(sessionId, AsyncTaskStatus.PENDING, null);
-        voiceEvaluateStreamProducer.sendEvaluateTask(sessionId.toString());
+        String owner = currentUserId();
+        var session = sessionRepository.lockSession(sessionId)
+            .filter(s -> owner.equals(s.getUserId()))
+            .orElseThrow(() -> new BusinessException(ErrorCode.VOICE_SESSION_NOT_FOUND));
+        if (session.getStatus() != VoiceInterviewSessionStatus.COMPLETED) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "请先结束面试");
+        }
+        if (session.getEvaluateStatus() != null && session.getEvaluateStatus() != AsyncTaskStatus.FAILED) return;
+        session.setEvaluateStatus(AsyncTaskStatus.PENDING);
+        session.setEvaluateError(null);
+        invalidateSessionCache(sessionId);
+        enqueueAfterCommit(sessionId);
     }
 
     /**

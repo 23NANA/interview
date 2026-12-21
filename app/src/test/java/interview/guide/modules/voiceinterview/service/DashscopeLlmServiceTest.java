@@ -69,6 +69,17 @@ class DashscopeLlmServiceTest {
         lenient().when(promptService.generateSystemPromptWithContext(anyString(), any())).thenReturn("System prompt");
     }
 
+    private void stubSuccess() {
+        when(llmProviderRegistry.getPlainChatClient(any())).thenReturn(chatClient);
+        var request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        var response = mock(ChatClient.CallResponseSpec.class);
+        when(chatClient.prompt()).thenReturn(request);
+        when(request.call()).thenReturn(response);
+        when(response.chatResponse()).thenReturn(new org.springframework.ai.chat.model.ChatResponse(
+                java.util.List.of(new org.springframework.ai.chat.model.Generation(
+                        new org.springframework.ai.chat.messages.AssistantMessage("下一题。")))));
+    }
+
     @Nested
     @DisplayName("基本 LLM 调用测试")
     class BasicChatTests {
@@ -80,6 +91,10 @@ class DashscopeLlmServiceTest {
             String userInput = "请介绍一下你的项目经验";
             mockSession.setSkillId("bytedance-backend");
             mockSession.setLlmProvider("dashscope");
+            mockSession.setUserId("7");
+            mockSession.setResumeId(9L);
+            mockSession.setDifficulty("senior");
+            mockSession.setCustomJdText("自动化评测");
 
             when(promptService.generateSystemPromptWithContext(eq("bytedance-backend"), any())).thenReturn("你是字节跳动算法面试官");
             when(llmProviderRegistry.getPlainChatClient(eq("dashscope"))).thenReturn(chatClient);
@@ -92,8 +107,13 @@ class DashscopeLlmServiceTest {
                     java.util.List.of(new org.springframework.ai.chat.model.Generation(
                             new org.springframework.ai.chat.messages.AssistantMessage("下一题。")))));
             assertEquals("下一题。", dashscopeLlmService.chat(userInput, mockSession, Collections.emptyList()));
-            verify(request).system("你是字节跳动算法面试官");
+            verify(request).system(org.mockito.ArgumentMatchers.startsWith("你是字节跳动算法面试官"));
             verify(request).user(contains(userInput));
+            verify(request).user(contains("自动化评测"));
+            verify(request).system(contains("senior"));
+            verify(request).system(contains("INTRO"));
+            verify(resumeRepository).findByIdAndOwnerId(9L, 7L);
+            verify(resumeRepository, never()).findById(anyLong());
 
             // Verify prompt service was called
             verify(promptService, times(1)).generateSystemPromptWithContext(eq("bytedance-backend"), any());
@@ -103,6 +123,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("调用 LLM - 长输入")
         void testChat_LongInput() {
+            stubSuccess();
             // Given
             StringBuilder longInput = new StringBuilder();
             for (int i = 0; i < 100; i++) {
@@ -124,6 +145,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("多轮对话 - 验证上下文保持")
         void testChat_MultipleTurns() {
+            stubSuccess();
             // Given
             String firstInput = "你好";
             String secondInput = "我有3年Java开发经验";
@@ -141,6 +163,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("不同角色类型 - 使用不同提示词")
         void testChat_DifferentRoleTypes() {
+            stubSuccess();
             // Given
             String userInput = "开始面试";
 
@@ -182,7 +205,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("提示词加载失败"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -199,7 +223,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("403 ACCESS_DENIED: Invalid API key"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -216,7 +241,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("Request timeout after 30000ms"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -233,7 +259,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("429 rate limit exceeded"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -250,7 +277,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("connection refused: network error"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -267,7 +295,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("Unknown error occurred"));
 
             // When
-            String result = dashscopeLlmService.chat(userInput, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chat(userInput, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -297,6 +326,12 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("流式调用 - null 回调处理")
         void testChatStream_NullCallback() {
+            when(llmProviderRegistry.getPlainChatClient("dashscope")).thenReturn(chatClient);
+            var request = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+            var stream = mock(ChatClient.StreamResponseSpec.class);
+            when(chatClient.prompt()).thenReturn(request);
+            when(request.stream()).thenReturn(stream);
+            when(stream.content()).thenReturn(reactor.core.publisher.Flux.just("下一题。"));
             // Given
             String userInput = "测试";
 
@@ -317,7 +352,8 @@ class DashscopeLlmServiceTest {
                     .thenThrow(new RuntimeException("API 错误"));
 
             // When
-            String result = dashscopeLlmService.chatStream(userInput, onToken, mockSession, null);
+            String result = assertThrows(DashscopeLlmService.VoiceModelException.class,
+                    () -> dashscopeLlmService.chatStream(userInput, onToken, mockSession, null)).getMessage();
 
             // Then
             assertNotNull(result);
@@ -345,6 +381,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("会话角色类型为 null - 使用默认提示词")
         void testChat_NullRoleType() {
+            stubSuccess();
             // Given
             String userInput = "测试";
             VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
@@ -364,6 +401,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("特殊字符输入 - 正常处理")
         void testChat_SpecialCharacters() {
+            stubSuccess();
             // Given
             String specialInput = "你好！@#$%^&*()_+";
 
@@ -382,6 +420,7 @@ class DashscopeLlmServiceTest {
         @Test
         @DisplayName("不同面试阶段的提示词")
         void testDifferentInterviewPhases() {
+            stubSuccess();
             // Given
             String userInput = "开始";
 
