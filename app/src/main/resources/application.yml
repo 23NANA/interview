@@ -154,6 +154,7 @@ app:
         enabled: ${APP_AI_RAG_REWRITE_ENABLED:true}
       search:
         short-query-length: ${APP_AI_RAG_SHORT_QUERY_LENGTH:4}
+        multi-part-enabled: ${APP_AI_RAG_MULTI_PART_ENABLED:true}
         topk-short: ${APP_AI_RAG_TOPK_SHORT:20}
         topk-medium: ${APP_AI_RAG_TOPK_MEDIUM:12}
         topk-long: ${APP_AI_RAG_TOPK_LONG:8}

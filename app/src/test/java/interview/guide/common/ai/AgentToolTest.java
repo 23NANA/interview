@@ -6,15 +6,20 @@ import com.sun.net.httpserver.HttpServer;
 import interview.guide.common.config.LlmProviderProperties;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.core.io.DefaultResourceLoader;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,6 +33,7 @@ class AgentToolTest {
     private HttpServer server;
     private boolean parallelDuplicate;
     private boolean disableHistory;
+    private ToolCallback callback = TOOL;
 
     @AfterEach void stop() {
         if (server != null) server.stop(0);
@@ -120,7 +126,74 @@ class AgentToolTest {
         provider.setApiKey("fixture");
         props.setProviders(Map.of("dashscope", provider));
         if (disableHistory) props.getAdvisors().setToolCallConversationHistoryEnabled(false);
-        return new LlmProviderRegistry(props, ToolCallingManager.builder().build(), null, TOOL);
+        return new LlmProviderRegistry(props, ToolCallingManager.builder().build(), null, callback);
+    }
+
+    static Stream<Arguments> expandedCases() throws Exception {
+        Path path = Path.of(System.getProperty("qa.agentCases", "../qa/data/expanded/agent.json"));
+        var cases = JSON.readTree(path.toFile());
+        assertEquals(60, cases.size());
+        var rows = Stream.<Arguments>builder();
+        for (var scenario : cases) {
+            for (int run = 1; run <= 3; run++) {
+                rows.add(Arguments.of(scenario.get("id").asText(), run, scenario));
+            }
+        }
+        return rows.build();
+    }
+
+    @DisplayName("扩展技能场景：校验 Spring AI 回合历史和工具执行边界")
+    @ParameterizedTest(name = "{0} / {1}")
+    @MethodSource("expandedCases")
+    void expanded(String id, int run, JsonNode scenario) throws Exception {
+        String question = scenario.get("question").asText();
+        String kind = scenario.get("kind").asText();
+        List<String> commands = new ArrayList<>();
+        for (var node : scenario.get("commands")) {
+            commands.add(node.isTextual() ? node.asText() : JSON.writeValueAsString(node));
+        }
+        String fault = "Tool error: " + scenario.path("fault").asText();
+        List<String> dispatched = new ArrayList<>();
+        callback = new ToolCallback() {
+            @Override public ToolDefinition getToolDefinition() { return TOOL.getToolDefinition(); }
+            @Override public String call(String input) {
+                dispatched.add(input);
+                // 模拟工具已经返回的超时或不可用错误，不阻塞测试线程。
+                return kind.equals("fault") ? fault : TOOL.call(input);
+            }
+        };
+        var client = registry(commands.toArray(String[]::new)).getDefaultChatClient();
+        boolean duplicate = kind.equals("duplicate");
+        if (duplicate) {
+            var ex = assertThrows(IllegalStateException.class,
+                    () -> client.prompt().user(question).call().content());
+            assertEquals("Repeated tool call blocked", ex.getMessage());
+        } else {
+            assertEquals("qa-finished", client.prompt().user(question).call().content());
+        }
+        int expected = duplicate ? 1 : commands.size();
+        assertEquals(expected + 1, requests.size());
+        assertEquals(expected, dispatched.size());
+        for (int i = 0; i <= expected; i++) {
+            var messages = requests.get(i).path("messages");
+            assertTrue(messages.toString().contains(question), "丢失原问题");
+            if (i == 0) continue;
+            var reply = messages.get(messages.size() - 1);
+            assertEquals("tool", reply.path("role").asText());
+            assertEquals("call_" + (i - 1), reply.path("tool_call_id").asText());
+            String result = reply.path("content").asText();
+            switch (kind) {
+                case "fault" -> assertEquals(fault, result);
+                case "invalid" -> assertTrue(result.startsWith("Invalid Skill arguments"));
+                default -> {
+                    String command = commands.get(i - 1);
+                    assertEquals(command, JSON.readTree(dispatched.get(i - 1)).path("command").asText());
+                    String source = LOADER.getResource("classpath:skills/" + command + "/SKILL.md")
+                            .getContentAsString(StandardCharsets.UTF_8);
+                    assertTrue(result.contains(source.split("# Overview")[1].strip().lines().findFirst().orElseThrow()));
+                }
+            }
+        }
     }
 
     @Test void plainIsolation() throws Exception {

@@ -52,6 +52,7 @@ public class KnowledgeBaseQueryService {
     private final PromptTemplate userPromptTemplate;
     private final PromptTemplate rewritePromptTemplate;
     private final boolean rewriteEnabled;
+    private final boolean multiPartEnabled;
     private final int shortQueryLength;
     private final int topkShort;
     private final int topkMedium;
@@ -83,6 +84,7 @@ public class KnowledgeBaseQueryService {
                 .getContentAsString(StandardCharsets.UTF_8)
         );
         this.rewriteEnabled = queryProperties.getRewrite().isEnabled();
+        this.multiPartEnabled = queryProperties.getSearch().isMultiPartEnabled();
         this.shortQueryLength = queryProperties.getSearch().getShortQueryLength();
         this.topkShort = queryProperties.getSearch().getTopkShort();
         this.topkMedium = queryProperties.getSearch().getTopkMedium();
@@ -260,13 +262,18 @@ public class KnowledgeBaseQueryService {
 
     private QueryContext buildQueryContext(String originalQuestion) {
         String normalizedQuestion = normalizeQuestion(originalQuestion);
+        SearchParams searchParams = resolveSearchParams(normalizedQuestion);
+        var plan = MultiPartRetrieval.plan(normalizedQuestion, searchParams.topK(), multiPartEnabled);
+        // 明确列出多个查询对象时保留原文，避免单句改写遗漏其中一项。
+        if (!plan.parts().isEmpty()) {
+            return new QueryContext(normalizedQuestion, List.of(normalizedQuestion), searchParams, plan);
+        }
         String rewrittenQuestion = rewriteQuestion(normalizedQuestion);
         Set<String> candidates = new LinkedHashSet<>();
         candidates.add(rewrittenQuestion);
         candidates.add(normalizedQuestion);
 
-        SearchParams searchParams = resolveSearchParams(normalizedQuestion);
-        return new QueryContext(normalizedQuestion, new ArrayList<>(candidates), searchParams);
+        return new QueryContext(normalizedQuestion, new ArrayList<>(candidates), searchParams, plan);
     }
 
 //       清洗
@@ -284,13 +291,13 @@ public class KnowledgeBaseQueryService {
             List<Document> docs = null;
             try {
                 docs = vectorService.similaritySearch(candidateQuery, knowledgeBaseIds,
-                        queryContext.searchParams().topK(), queryContext.searchParams().minScore());
+                        queryContext.plan().candidateCount(), queryContext.searchParams().minScore());
             } finally {
                 RagTrace.record("retrieve", start, docs != null, null);
             }
             log.info("候选检索命中 {} 条", docs.size());
             if (hasEffectiveHit(candidateQuery, docs)) {
-                return docs;
+                return queryContext.plan().select(docs);
             }
         }
         return List.of();
@@ -471,6 +478,7 @@ public class KnowledgeBaseQueryService {
     private record SearchParams(int topK, double minScore) {
     }
 
-    private record QueryContext(String originalQuestion, List<String> candidateQueries, SearchParams searchParams) {
+    private record QueryContext(String originalQuestion, List<String> candidateQueries, SearchParams searchParams,
+                                MultiPartRetrieval plan) {
     }
 }

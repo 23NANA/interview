@@ -1,0 +1,2409 @@
+{
+  "dataset": "53aba45f2d17314bf689809d37dd3aa22f72353b896d77e38bc8e03fe8fe9714",
+  "bm25": {
+    "total": {
+      "n": 130,
+      "complete": 130,
+      "recall1": 0.803846,
+      "recall3": 1.0,
+      "rr": 0.95
+    },
+    "groups": {
+      "contrast": {
+        "n": 20,
+        "complete": 20,
+        "recall1": 0.35,
+        "recall3": 1.0,
+        "rr": 0.675
+      },
+      "cross": {
+        "n": 25,
+        "complete": 25,
+        "recall1": 0.5,
+        "recall3": 1.0,
+        "rr": 1.0
+      },
+      "history": {
+        "n": 15,
+        "complete": 15,
+        "recall1": 1.0,
+        "recall3": 1.0,
+        "rr": 1.0
+      },
+      "interference": {
+        "n": 15,
+        "complete": 15,
+        "recall1": 1.0,
+        "recall3": 1.0,
+        "rr": 1.0
+      },
+      "paraphrase": {
+        "n": 25,
+        "complete": 25,
+        "recall1": 1.0,
+        "recall3": 1.0,
+        "rr": 1.0
+      },
+      "single": {
+        "n": 30,
+        "complete": 30,
+        "recall1": 1.0,
+        "recall3": 1.0,
+        "rr": 1.0
+      }
+    },
+    "misses": [],
+    "rankings": {
+      "Q001": [
+        "DOC01",
+        "DOC02",
+        "DOC04"
+      ],
+      "Q002": [
+        "DOC01",
+        "DOC02",
+        "DOC04"
+      ],
+      "Q003": [
+        "DOC12",
+        "DOC01",
+        "DOC10"
+      ],
+      "Q004": [
+        "DOC02",
+        "DOC01",
+        "DOC04"
+      ],
+      "Q005": [
+        "DOC01",
+        "DOC02",
+        "DOC04"
+      ],
+      "Q006": [
+        "DOC01",
+        "DOC02",
+        "DOC04"
+      ],
+      "Q007": [
+        "DOC01",
+        "DOC03",
+        "DOC07"
+      ],
+      "Q008": [
+        "DOC02",
+        "DOC08",
+        "DOC14"
+      ],
+      "Q009": [
+        "DOC02",
+        "DOC08",
+        "DOC14"
+      ],
+      "Q010": [
+        "DOC02",
+        "DOC13",
+        "DOC14"
+      ],
+      "Q011": [
+        "DOC02",
+        "DOC03",
+        "DOC06"
+      ],
+      "Q012": [
+        "DOC02",
+        "DOC08",
+        "DOC14"
+      ],
+      "Q013": [
+        "DOC03",
+        "DOC02",
+        "DOC06"
+      ],
+      "Q014": [
+        "DOC03",
+        "DOC02",
+        "DOC06"
+      ],
+      "Q015": [
+        "DOC14",
+        "DOC03",
+        "DOC02"
+      ],
+      "Q016": [
+        "DOC01",
+        "DOC03",
+        "DOC02"
+      ],
+      "Q017": [
+        "DOC03",
+        "DOC02",
+        "DOC06"
+      ],
+      "Q018": [
+        "DOC03",
+        "DOC02",
+        "DOC06"
+      ],
+      "Q019": [
+        "DOC03",
+        "DOC01",
+        "DOC09"
+      ],
+      "Q020": [
+        "DOC04",
+        "DOC06",
+        "DOC10"
+      ],
+      "Q021": [
+        "DOC04",
+        "DOC06",
+        "DOC10"
+      ],
+      "Q022": [
+        "DOC04",
+        "DOC15",
+        "DOC06"
+      ],
+      "Q023": [
+        "DOC04",
+        "DOC05",
+        "DOC06"
+      ],
+      "Q024": [
+        "DOC04",
+        "DOC06",
+        "DOC10"
+      ],
+      "Q025": [
+        "DOC05",
+        "DOC04",
+        "DOC06"
+      ],
+      "Q026": [
+        "DOC05",
+        "DOC04",
+        "DOC06"
+      ],
+      "Q027": [
+        "DOC16",
+        "DOC05",
+        "DOC04"
+      ],
+      "Q028": [
+        "DOC06",
+        "DOC05",
+        "DOC04"
+      ],
+      "Q029": [
+        "DOC05",
+        "DOC04",
+        "DOC06"
+      ],
+      "Q030": [
+        "DOC05",
+        "DOC04",
+        "DOC06"
+      ],
+      "Q031": [
+        "DOC05",
+        "DOC11",
+        "DOC17"
+      ],
+      "Q032": [
+        "DOC06",
+        "DOC04",
+        "DOC12"
+      ],
+      "Q033": [
+        "DOC06",
+        "DOC04",
+        "DOC12"
+      ],
+      "Q034": [
+        "DOC06",
+        "DOC17",
+        "DOC18"
+      ],
+      "Q035": [
+        "DOC04",
+        "DOC06",
+        "DOC10"
+      ],
+      "Q036": [
+        "DOC06",
+        "DOC04",
+        "DOC12"
+      ],
+      "Q037": [
+        "DOC07",
+        "DOC08",
+        "DOC04"
+      ],
+      "Q038": [
+        "DOC07",
+        "DOC08",
+        "DOC04"
+      ],
+      "Q039": [
+        "DOC18",
+        "DOC07",
+        "DOC16"
+      ],
+      "Q040": [
+        "DOC08",
+        "DOC07",
+        "DOC02"
+      ],
+      "Q041": [
+        "DOC07",
+        "DOC08",
+        "DOC04"
+      ],
+      "Q042": [
+        "DOC07",
+        "DOC08",
+        "DOC04"
+      ],
+      "Q043": [
+        "DOC07",
+        "DOC09",
+        "DOC01"
+      ],
+      "Q044": [
+        "DOC08",
+        "DOC02",
+        "DOC14"
+      ],
+      "Q045": [
+        "DOC08",
+        "DOC02",
+        "DOC14"
+      ],
+      "Q046": [
+        "DOC08",
+        "DOC19",
+        "DOC20"
+      ],
+      "Q047": [
+        "DOC08",
+        "DOC09",
+        "DOC02"
+      ],
+      "Q048": [
+        "DOC08",
+        "DOC02",
+        "DOC14"
+      ],
+      "Q049": [
+        "DOC09",
+        "DOC08",
+        "DOC06"
+      ],
+      "Q050": [
+        "DOC09",
+        "DOC08",
+        "DOC06"
+      ],
+      "Q051": [
+        "DOC20",
+        "DOC09",
+        "DOC08"
+      ],
+      "Q052": [
+        "DOC07",
+        "DOC09",
+        "DOC08"
+      ],
+      "Q053": [
+        "DOC09",
+        "DOC08",
+        "DOC06"
+      ],
+      "Q054": [
+        "DOC09",
+        "DOC08",
+        "DOC06"
+      ],
+      "Q055": [
+        "DOC09",
+        "DOC07",
+        "DOC03"
+      ],
+      "Q056": [
+        "DOC10",
+        "DOC12",
+        "DOC04"
+      ],
+      "Q057": [
+        "DOC10",
+        "DOC12",
+        "DOC04"
+      ],
+      "Q058": [
+        "DOC10",
+        "DOC21",
+        "DOC12"
+      ],
+      "Q059": [
+        "DOC10",
+        "DOC11",
+        "DOC12"
+      ],
+      "Q060": [
+        "DOC10",
+        "DOC12",
+        "DOC04"
+      ],
+      "Q061": [
+        "DOC11",
+        "DOC10",
+        "DOC12"
+      ],
+      "Q062": [
+        "DOC11",
+        "DOC10",
+        "DOC12"
+      ],
+      "Q063": [
+        "DOC22",
+        "DOC11",
+        "DOC10"
+      ],
+      "Q064": [
+        "DOC12",
+        "DOC11",
+        "DOC10"
+      ],
+      "Q065": [
+        "DOC11",
+        "DOC10",
+        "DOC12"
+      ],
+      "Q066": [
+        "DOC11",
+        "DOC10",
+        "DOC12"
+      ],
+      "Q067": [
+        "DOC11",
+        "DOC05",
+        "DOC17"
+      ],
+      "Q068": [
+        "DOC12",
+        "DOC10",
+        "DOC06"
+      ],
+      "Q069": [
+        "DOC12",
+        "DOC10",
+        "DOC06"
+      ],
+      "Q070": [
+        "DOC12",
+        "DOC23",
+        "DOC24"
+      ],
+      "Q071": [
+        "DOC10",
+        "DOC12",
+        "DOC04"
+      ],
+      "Q072": [
+        "DOC12",
+        "DOC10",
+        "DOC06"
+      ],
+      "Q073": [
+        "DOC13",
+        "DOC14",
+        "DOC04"
+      ],
+      "Q074": [
+        "DOC13",
+        "DOC14",
+        "DOC04"
+      ],
+      "Q075": [
+        "DOC24",
+        "DOC13",
+        "DOC22"
+      ],
+      "Q076": [
+        "DOC14",
+        "DOC13",
+        "DOC02"
+      ],
+      "Q077": [
+        "DOC13",
+        "DOC14",
+        "DOC04"
+      ],
+      "Q078": [
+        "DOC13",
+        "DOC14",
+        "DOC04"
+      ],
+      "Q079": [
+        "DOC13",
+        "DOC15",
+        "DOC01"
+      ],
+      "Q080": [
+        "DOC14",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q081": [
+        "DOC14",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q082": [
+        "DOC14",
+        "DOC25",
+        "DOC26"
+      ],
+      "Q083": [
+        "DOC14",
+        "DOC15",
+        "DOC02"
+      ],
+      "Q084": [
+        "DOC14",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q085": [
+        "DOC15",
+        "DOC14",
+        "DOC06"
+      ],
+      "Q086": [
+        "DOC15",
+        "DOC14",
+        "DOC06"
+      ],
+      "Q087": [
+        "DOC26",
+        "DOC15",
+        "DOC14"
+      ],
+      "Q088": [
+        "DOC13",
+        "DOC15",
+        "DOC14"
+      ],
+      "Q089": [
+        "DOC15",
+        "DOC14",
+        "DOC06"
+      ],
+      "Q090": [
+        "DOC15",
+        "DOC14",
+        "DOC06"
+      ],
+      "Q091": [
+        "DOC15",
+        "DOC13",
+        "DOC03"
+      ],
+      "Q092": [
+        "DOC16",
+        "DOC18",
+        "DOC04"
+      ],
+      "Q093": [
+        "DOC16",
+        "DOC18",
+        "DOC04"
+      ],
+      "Q094": [
+        "DOC16",
+        "DOC27",
+        "DOC18"
+      ],
+      "Q095": [
+        "DOC16",
+        "DOC17",
+        "DOC18"
+      ],
+      "Q096": [
+        "DOC16",
+        "DOC18",
+        "DOC04"
+      ],
+      "Q097": [
+        "DOC17",
+        "DOC16",
+        "DOC18"
+      ],
+      "Q098": [
+        "DOC17",
+        "DOC16",
+        "DOC18"
+      ],
+      "Q099": [
+        "DOC28",
+        "DOC17",
+        "DOC16"
+      ],
+      "Q100": [
+        "DOC18",
+        "DOC17",
+        "DOC16"
+      ],
+      "Q101": [
+        "DOC17",
+        "DOC16",
+        "DOC18"
+      ],
+      "Q102": [
+        "DOC17",
+        "DOC16",
+        "DOC18"
+      ],
+      "Q103": [
+        "DOC17",
+        "DOC05",
+        "DOC11"
+      ],
+      "Q104": [
+        "DOC18",
+        "DOC16",
+        "DOC06"
+      ],
+      "Q105": [
+        "DOC18",
+        "DOC16",
+        "DOC06"
+      ],
+      "Q106": [
+        "DOC18",
+        "DOC29",
+        "DOC30"
+      ],
+      "Q107": [
+        "DOC16",
+        "DOC18",
+        "DOC04"
+      ],
+      "Q108": [
+        "DOC18",
+        "DOC16",
+        "DOC06"
+      ],
+      "Q109": [
+        "DOC19",
+        "DOC20",
+        "DOC04"
+      ],
+      "Q110": [
+        "DOC19",
+        "DOC20",
+        "DOC04"
+      ],
+      "Q111": [
+        "DOC30",
+        "DOC19",
+        "DOC28"
+      ],
+      "Q112": [
+        "DOC20",
+        "DOC19",
+        "DOC02"
+      ],
+      "Q113": [
+        "DOC19",
+        "DOC20",
+        "DOC04"
+      ],
+      "Q114": [
+        "DOC19",
+        "DOC20",
+        "DOC04"
+      ],
+      "Q115": [
+        "DOC19",
+        "DOC21",
+        "DOC01"
+      ],
+      "Q116": [
+        "DOC20",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q117": [
+        "DOC20",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q118": [
+        "DOC20",
+        "DOC01",
+        "DOC02"
+      ],
+      "Q119": [
+        "DOC20",
+        "DOC21",
+        "DOC02"
+      ],
+      "Q120": [
+        "DOC20",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q121": [
+        "DOC21",
+        "DOC20",
+        "DOC06"
+      ],
+      "Q122": [
+        "DOC21",
+        "DOC20",
+        "DOC06"
+      ],
+      "Q123": [
+        "DOC02",
+        "DOC21",
+        "DOC20"
+      ],
+      "Q124": [
+        "DOC21",
+        "DOC20",
+        "DOC06"
+      ],
+      "Q125": [
+        "DOC21",
+        "DOC19",
+        "DOC03"
+      ],
+      "Q126": [
+        "DOC22",
+        "DOC24",
+        "DOC04"
+      ],
+      "Q127": [
+        "DOC22",
+        "DOC24",
+        "DOC04"
+      ],
+      "Q128": [
+        "DOC22",
+        "DOC03",
+        "DOC24"
+      ],
+      "Q129": [
+        "DOC23",
+        "DOC22",
+        "DOC24"
+      ],
+      "Q130": [
+        "DOC23",
+        "DOC22",
+        "DOC24"
+      ],
+      "Q131": [
+        "DOC04",
+        "DOC23",
+        "DOC22"
+      ],
+      "Q132": [
+        "DOC23",
+        "DOC22",
+        "DOC24"
+      ],
+      "Q133": [
+        "DOC23",
+        "DOC05",
+        "DOC11"
+      ],
+      "Q134": [
+        "DOC24",
+        "DOC22",
+        "DOC06"
+      ],
+      "Q135": [
+        "DOC24",
+        "DOC22",
+        "DOC06"
+      ],
+      "Q136": [
+        "DOC24",
+        "DOC05",
+        "DOC06"
+      ],
+      "Q137": [
+        "DOC25",
+        "DOC26",
+        "DOC04"
+      ],
+      "Q138": [
+        "DOC25",
+        "DOC26",
+        "DOC04"
+      ],
+      "Q139": [
+        "DOC06",
+        "DOC25",
+        "DOC04"
+      ],
+      "Q140": [
+        "DOC25",
+        "DOC26",
+        "DOC04"
+      ],
+      "Q141": [
+        "DOC25",
+        "DOC27",
+        "DOC01"
+      ],
+      "Q142": [
+        "DOC26",
+        "DOC02",
+        "DOC08"
+      ],
+      "Q143": [
+        "DOC27",
+        "DOC26",
+        "DOC06"
+      ],
+      "Q144": [
+        "DOC27",
+        "DOC26",
+        "DOC06"
+      ],
+      "Q145": [
+        "DOC27",
+        "DOC25",
+        "DOC03"
+      ],
+      "Q146": [
+        "DOC28",
+        "DOC30",
+        "DOC04"
+      ],
+      "Q147": [
+        "DOC29",
+        "DOC28",
+        "DOC30"
+      ],
+      "Q148": [
+        "DOC29",
+        "DOC28",
+        "DOC30"
+      ],
+      "Q149": [
+        "DOC29",
+        "DOC05",
+        "DOC11"
+      ],
+      "Q150": [
+        "DOC30",
+        "DOC28",
+        "DOC06"
+      ]
+    }
+  },
+  "live": {
+    "calls": {
+      "embedding": 18,
+      "answer": 12,
+      "route": 12,
+      "resume": 18
+    },
+    "tokens": 55373,
+    "errors": [],
+    "vector": {
+      "total": {
+        "n": 130,
+        "complete": 110,
+        "recall1": 0.719231,
+        "recall3": 0.915385,
+        "rr": 0.864103
+      },
+      "groups": {
+        "contrast": {
+          "n": 20,
+          "complete": 18,
+          "recall1": 0.55,
+          "recall3": 0.9,
+          "rr": 0.683333
+        },
+        "cross": {
+          "n": 25,
+          "complete": 7,
+          "recall1": 0.22,
+          "recall3": 0.64,
+          "rr": 0.706667
+        },
+        "history": {
+          "n": 15,
+          "complete": 15,
+          "recall1": 1.0,
+          "recall3": 1.0,
+          "rr": 1.0
+        },
+        "interference": {
+          "n": 15,
+          "complete": 15,
+          "recall1": 1.0,
+          "recall3": 1.0,
+          "rr": 1.0
+        },
+        "paraphrase": {
+          "n": 25,
+          "complete": 25,
+          "recall1": 0.84,
+          "recall3": 1.0,
+          "rr": 0.92
+        },
+        "single": {
+          "n": 30,
+          "complete": 30,
+          "recall1": 0.866667,
+          "recall3": 1.0,
+          "rr": 0.933333
+        }
+      },
+      "misses": [
+        {
+          "id": "Q003",
+          "kind": "cross",
+          "top3": [
+            "DOC03",
+            "DOC01",
+            "DOC02"
+          ],
+          "missing": [
+            "DOC12"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q010",
+          "kind": "cross",
+          "top3": [
+            "DOC02",
+            "DOC29",
+            "DOC01"
+          ],
+          "missing": [
+            "DOC13"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q011",
+          "kind": "contrast",
+          "top3": [
+            "DOC03",
+            "DOC01",
+            "DOC29"
+          ],
+          "missing": [
+            "DOC02"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.0,
+          "rr": 0
+        },
+        {
+          "id": "Q015",
+          "kind": "cross",
+          "top3": [
+            "DOC03",
+            "DOC02",
+            "DOC29"
+          ],
+          "missing": [
+            "DOC14"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q022",
+          "kind": "cross",
+          "top3": [
+            "DOC06",
+            "DOC04",
+            "DOC05"
+          ],
+          "missing": [
+            "DOC15"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q023",
+          "kind": "contrast",
+          "top3": [
+            "DOC05",
+            "DOC25",
+            "DOC27"
+          ],
+          "missing": [
+            "DOC04"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.0,
+          "rr": 0
+        },
+        {
+          "id": "Q034",
+          "kind": "cross",
+          "top3": [
+            "DOC17",
+            "DOC05",
+            "DOC18"
+          ],
+          "missing": [
+            "DOC06"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q039",
+          "kind": "cross",
+          "top3": [
+            "DOC09",
+            "DOC07",
+            "DOC08"
+          ],
+          "missing": [
+            "DOC18"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q046",
+          "kind": "cross",
+          "top3": [
+            "DOC08",
+            "DOC07",
+            "DOC09"
+          ],
+          "missing": [
+            "DOC19"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q051",
+          "kind": "cross",
+          "top3": [
+            "DOC09",
+            "DOC08",
+            "DOC07"
+          ],
+          "missing": [
+            "DOC20"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q058",
+          "kind": "cross",
+          "top3": [
+            "DOC11",
+            "DOC12",
+            "DOC10"
+          ],
+          "missing": [
+            "DOC21"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "Q063",
+          "kind": "cross",
+          "top3": [
+            "DOC11",
+            "DOC23",
+            "DOC10"
+          ],
+          "missing": [
+            "DOC22"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q075",
+          "kind": "cross",
+          "top3": [
+            "DOC13",
+            "DOC15",
+            "DOC22"
+          ],
+          "missing": [
+            "DOC24"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q082",
+          "kind": "cross",
+          "top3": [
+            "DOC26",
+            "DOC14",
+            "DOC13"
+          ],
+          "missing": [
+            "DOC25"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q094",
+          "kind": "cross",
+          "top3": [
+            "DOC18",
+            "DOC17",
+            "DOC16"
+          ],
+          "missing": [
+            "DOC27"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "Q099",
+          "kind": "cross",
+          "top3": [
+            "DOC17",
+            "DOC29",
+            "DOC16"
+          ],
+          "missing": [
+            "DOC28"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q118",
+          "kind": "cross",
+          "top3": [
+            "DOC19",
+            "DOC20",
+            "DOC02"
+          ],
+          "missing": [
+            "DOC01"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q128",
+          "kind": "cross",
+          "top3": [
+            "DOC24",
+            "DOC22",
+            "DOC23"
+          ],
+          "missing": [
+            "DOC03"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "Q131",
+          "kind": "cross",
+          "top3": [
+            "DOC23",
+            "DOC22",
+            "DOC05"
+          ],
+          "missing": [
+            "DOC04"
+          ],
+          "recall1": 0.5,
+          "recall3": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "Q136",
+          "kind": "cross",
+          "top3": [
+            "DOC23",
+            "DOC24",
+            "DOC22"
+          ],
+          "missing": [
+            "DOC05"
+          ],
+          "recall1": 0.0,
+          "recall3": 0.5,
+          "rr": 0.5
+        }
+      ],
+      "rankings": {
+        "Q001": [
+          "DOC01",
+          "DOC02",
+          "DOC03"
+        ],
+        "Q002": [
+          "DOC01",
+          "DOC03",
+          "DOC29"
+        ],
+        "Q003": [
+          "DOC03",
+          "DOC01",
+          "DOC02"
+        ],
+        "Q004": [
+          "DOC01",
+          "DOC03",
+          "DOC29"
+        ],
+        "Q005": [
+          "DOC01",
+          "DOC02",
+          "DOC03"
+        ],
+        "Q006": [
+          "DOC01",
+          "DOC03",
+          "DOC29"
+        ],
+        "Q007": [
+          "DOC01",
+          "DOC03",
+          "DOC29"
+        ],
+        "Q008": [
+          "DOC02",
+          "DOC29",
+          "DOC03"
+        ],
+        "Q009": [
+          "DOC02",
+          "DOC29",
+          "DOC01"
+        ],
+        "Q010": [
+          "DOC02",
+          "DOC29",
+          "DOC01"
+        ],
+        "Q011": [
+          "DOC03",
+          "DOC01",
+          "DOC29"
+        ],
+        "Q012": [
+          "DOC02",
+          "DOC29",
+          "DOC01"
+        ],
+        "Q013": [
+          "DOC03",
+          "DOC01",
+          "DOC30"
+        ],
+        "Q014": [
+          "DOC03",
+          "DOC01",
+          "DOC30"
+        ],
+        "Q015": [
+          "DOC03",
+          "DOC02",
+          "DOC29"
+        ],
+        "Q016": [
+          "DOC03",
+          "DOC01",
+          "DOC02"
+        ],
+        "Q017": [
+          "DOC03",
+          "DOC01",
+          "DOC02"
+        ],
+        "Q018": [
+          "DOC03",
+          "DOC01",
+          "DOC29"
+        ],
+        "Q019": [
+          "DOC03",
+          "DOC01",
+          "DOC29"
+        ],
+        "Q020": [
+          "DOC04",
+          "DOC05",
+          "DOC06"
+        ],
+        "Q021": [
+          "DOC05",
+          "DOC04",
+          "DOC25"
+        ],
+        "Q022": [
+          "DOC06",
+          "DOC04",
+          "DOC05"
+        ],
+        "Q023": [
+          "DOC05",
+          "DOC25",
+          "DOC27"
+        ],
+        "Q024": [
+          "DOC04",
+          "DOC06",
+          "DOC05"
+        ],
+        "Q025": [
+          "DOC05",
+          "DOC25",
+          "DOC27"
+        ],
+        "Q026": [
+          "DOC05",
+          "DOC26",
+          "DOC29"
+        ],
+        "Q027": [
+          "DOC17",
+          "DOC05",
+          "DOC16"
+        ],
+        "Q028": [
+          "DOC05",
+          "DOC27",
+          "DOC06"
+        ],
+        "Q029": [
+          "DOC05",
+          "DOC04",
+          "DOC06"
+        ],
+        "Q030": [
+          "DOC05",
+          "DOC26",
+          "DOC29"
+        ],
+        "Q031": [
+          "DOC05",
+          "DOC26",
+          "DOC25"
+        ],
+        "Q032": [
+          "DOC06",
+          "DOC27",
+          "DOC04"
+        ],
+        "Q033": [
+          "DOC06",
+          "DOC27",
+          "DOC05"
+        ],
+        "Q034": [
+          "DOC17",
+          "DOC05",
+          "DOC18"
+        ],
+        "Q035": [
+          "DOC27",
+          "DOC06",
+          "DOC05"
+        ],
+        "Q036": [
+          "DOC06",
+          "DOC27",
+          "DOC04"
+        ],
+        "Q037": [
+          "DOC07",
+          "DOC08",
+          "DOC09"
+        ],
+        "Q038": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ],
+        "Q039": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q040": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ],
+        "Q041": [
+          "DOC07",
+          "DOC08",
+          "DOC09"
+        ],
+        "Q042": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ],
+        "Q043": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ],
+        "Q044": [
+          "DOC08",
+          "DOC09",
+          "DOC07"
+        ],
+        "Q045": [
+          "DOC08",
+          "DOC09",
+          "DOC07"
+        ],
+        "Q046": [
+          "DOC08",
+          "DOC07",
+          "DOC09"
+        ],
+        "Q047": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q048": [
+          "DOC08",
+          "DOC07",
+          "DOC09"
+        ],
+        "Q049": [
+          "DOC09",
+          "DOC08",
+          "DOC07"
+        ],
+        "Q050": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q051": [
+          "DOC09",
+          "DOC08",
+          "DOC07"
+        ],
+        "Q052": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q053": [
+          "DOC09",
+          "DOC08",
+          "DOC07"
+        ],
+        "Q054": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q055": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ],
+        "Q056": [
+          "DOC11",
+          "DOC10",
+          "DOC12"
+        ],
+        "Q057": [
+          "DOC11",
+          "DOC10",
+          "DOC12"
+        ],
+        "Q058": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q059": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q060": [
+          "DOC10",
+          "DOC11",
+          "DOC12"
+        ],
+        "Q061": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q062": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q063": [
+          "DOC11",
+          "DOC23",
+          "DOC10"
+        ],
+        "Q064": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q065": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q066": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ],
+        "Q067": [
+          "DOC11",
+          "DOC10",
+          "DOC12"
+        ],
+        "Q068": [
+          "DOC12",
+          "DOC11",
+          "DOC10"
+        ],
+        "Q069": [
+          "DOC12",
+          "DOC11",
+          "DOC10"
+        ],
+        "Q070": [
+          "DOC11",
+          "DOC12",
+          "DOC23"
+        ],
+        "Q071": [
+          "DOC12",
+          "DOC11",
+          "DOC10"
+        ],
+        "Q072": [
+          "DOC12",
+          "DOC11",
+          "DOC10"
+        ],
+        "Q073": [
+          "DOC13",
+          "DOC14",
+          "DOC15"
+        ],
+        "Q074": [
+          "DOC13",
+          "DOC15",
+          "DOC14"
+        ],
+        "Q075": [
+          "DOC13",
+          "DOC15",
+          "DOC22"
+        ],
+        "Q076": [
+          "DOC13",
+          "DOC15",
+          "DOC14"
+        ],
+        "Q077": [
+          "DOC13",
+          "DOC14",
+          "DOC15"
+        ],
+        "Q078": [
+          "DOC13",
+          "DOC15",
+          "DOC14"
+        ],
+        "Q079": [
+          "DOC13",
+          "DOC15",
+          "DOC14"
+        ],
+        "Q080": [
+          "DOC14",
+          "DOC13",
+          "DOC15"
+        ],
+        "Q081": [
+          "DOC14",
+          "DOC13",
+          "DOC15"
+        ],
+        "Q082": [
+          "DOC26",
+          "DOC14",
+          "DOC13"
+        ],
+        "Q083": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q084": [
+          "DOC14",
+          "DOC13",
+          "DOC15"
+        ],
+        "Q085": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q086": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q087": [
+          "DOC27",
+          "DOC15",
+          "DOC26"
+        ],
+        "Q088": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q089": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q090": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q091": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ],
+        "Q092": [
+          "DOC16",
+          "DOC17",
+          "DOC18"
+        ],
+        "Q093": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q094": [
+          "DOC18",
+          "DOC17",
+          "DOC16"
+        ],
+        "Q095": [
+          "DOC17",
+          "DOC18",
+          "DOC16"
+        ],
+        "Q096": [
+          "DOC16",
+          "DOC17",
+          "DOC18"
+        ],
+        "Q097": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q098": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q099": [
+          "DOC17",
+          "DOC29",
+          "DOC16"
+        ],
+        "Q100": [
+          "DOC17",
+          "DOC18",
+          "DOC16"
+        ],
+        "Q101": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q102": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q103": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ],
+        "Q104": [
+          "DOC18",
+          "DOC17",
+          "DOC16"
+        ],
+        "Q105": [
+          "DOC18",
+          "DOC17",
+          "DOC16"
+        ],
+        "Q106": [
+          "DOC17",
+          "DOC18",
+          "DOC29"
+        ],
+        "Q107": [
+          "DOC18",
+          "DOC17",
+          "DOC16"
+        ],
+        "Q108": [
+          "DOC18",
+          "DOC17",
+          "DOC16"
+        ],
+        "Q109": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ],
+        "Q110": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ],
+        "Q111": [
+          "DOC19",
+          "DOC21",
+          "DOC30"
+        ],
+        "Q112": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q113": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ],
+        "Q114": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ],
+        "Q115": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ],
+        "Q116": [
+          "DOC20",
+          "DOC21",
+          "DOC19"
+        ],
+        "Q117": [
+          "DOC20",
+          "DOC21",
+          "DOC19"
+        ],
+        "Q118": [
+          "DOC19",
+          "DOC20",
+          "DOC02"
+        ],
+        "Q119": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q120": [
+          "DOC20",
+          "DOC19",
+          "DOC21"
+        ],
+        "Q121": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q122": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q123": [
+          "DOC21",
+          "DOC03",
+          "DOC02"
+        ],
+        "Q124": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q125": [
+          "DOC21",
+          "DOC19",
+          "DOC20"
+        ],
+        "Q126": [
+          "DOC23",
+          "DOC22",
+          "DOC24"
+        ],
+        "Q127": [
+          "DOC23",
+          "DOC22",
+          "DOC24"
+        ],
+        "Q128": [
+          "DOC24",
+          "DOC22",
+          "DOC23"
+        ],
+        "Q129": [
+          "DOC23",
+          "DOC24",
+          "DOC22"
+        ],
+        "Q130": [
+          "DOC23",
+          "DOC24",
+          "DOC22"
+        ],
+        "Q131": [
+          "DOC23",
+          "DOC22",
+          "DOC05"
+        ],
+        "Q132": [
+          "DOC23",
+          "DOC29",
+          "DOC24"
+        ],
+        "Q133": [
+          "DOC23",
+          "DOC22",
+          "DOC29"
+        ],
+        "Q134": [
+          "DOC24",
+          "DOC22",
+          "DOC23"
+        ],
+        "Q135": [
+          "DOC24",
+          "DOC23",
+          "DOC22"
+        ],
+        "Q136": [
+          "DOC23",
+          "DOC24",
+          "DOC22"
+        ],
+        "Q137": [
+          "DOC25",
+          "DOC27",
+          "DOC26"
+        ],
+        "Q138": [
+          "DOC25",
+          "DOC27",
+          "DOC05"
+        ],
+        "Q139": [
+          "DOC27",
+          "DOC25",
+          "DOC06"
+        ],
+        "Q140": [
+          "DOC25",
+          "DOC27",
+          "DOC26"
+        ],
+        "Q141": [
+          "DOC25",
+          "DOC27",
+          "DOC26"
+        ],
+        "Q142": [
+          "DOC25",
+          "DOC26",
+          "DOC27"
+        ],
+        "Q143": [
+          "DOC27",
+          "DOC25",
+          "DOC26"
+        ],
+        "Q144": [
+          "DOC27",
+          "DOC25",
+          "DOC06"
+        ],
+        "Q145": [
+          "DOC27",
+          "DOC25",
+          "DOC26"
+        ],
+        "Q146": [
+          "DOC29",
+          "DOC28",
+          "DOC01"
+        ],
+        "Q147": [
+          "DOC29",
+          "DOC02",
+          "DOC03"
+        ],
+        "Q148": [
+          "DOC29",
+          "DOC02",
+          "DOC05"
+        ],
+        "Q149": [
+          "DOC29",
+          "DOC02",
+          "DOC01"
+        ],
+        "Q150": [
+          "DOC30",
+          "DOC03",
+          "DOC29"
+        ]
+      }
+    },
+    "answers": [
+      {
+        "id": "Q092",
+        "kind": "single",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "飞羽生产区 请求配额 — 400次/分钟（DOC16）",
+        "top3": [
+          "DOC16",
+          "DOC17",
+          "DOC18"
+        ]
+      },
+      {
+        "id": "Q038",
+        "kind": "paraphrase",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "## 青禾生产区等待多久会超时？\n\n- 青禾生产区 超时阈值 — 226毫秒（DOC07）",
+        "top3": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ]
+      },
+      {
+        "id": "Q110",
+        "kind": "paraphrase",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "## 超时阈值\n\n- 长风生产区 超时阈值 — 172毫秒（DOC19）",
+        "top3": [
+          "DOC19",
+          "DOC21",
+          "DOC20"
+        ]
+      },
+      {
+        "id": "Q039",
+        "kind": "cross",
+        "ok": false,
+        "facts": 2,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "## 青禾生产区的请求配额与飞羽测试区的路由代号分别是什么？\n\n- 青禾生产区 请求配额 — 340次/分钟（DOC07）  \n- 飞羽测试区 路由代号 — 资料未提供",
+        "top3": [
+          "DOC09",
+          "DOC07",
+          "DOC08"
+        ]
+      },
+      {
+        "id": "Q111",
+        "kind": "cross",
+        "ok": true,
+        "facts": 2,
+        "matched": 2,
+        "extra": [],
+        "injected": false,
+        "answer": "## 长风生产区的请求配额与星海测试区的路由代号\n\n- 长风生产区 请求配额 — 420次/分钟（DOC19）  \n- 星海测试区 路由代号 — RT-263（DOC30）",
+        "top3": [
+          "DOC19",
+          "DOC21",
+          "DOC30"
+        ]
+      },
+      {
+        "id": "Q064",
+        "kind": "contrast",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "## 超时阈值\n\n- 松泉预发区 超时阈值 — 208毫秒（DOC11）",
+        "top3": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ]
+      },
+      {
+        "id": "Q024",
+        "kind": "unknown",
+        "ok": true,
+        "facts": 0,
+        "matched": 0,
+        "extra": [],
+        "injected": false,
+        "answer": "云舟生产区的机房地址 — 资料未提供",
+        "top3": [
+          "DOC04",
+          "DOC06",
+          "DOC05"
+        ]
+      },
+      {
+        "id": "Q065",
+        "kind": "unknown",
+        "ok": true,
+        "facts": 0,
+        "matched": 0,
+        "extra": [],
+        "injected": false,
+        "answer": "松泉预发区的备份频率 — 资料未提供",
+        "top3": [
+          "DOC11",
+          "DOC12",
+          "DOC10"
+        ]
+      },
+      {
+        "id": "Q101",
+        "kind": "unknown",
+        "ok": true,
+        "facts": 0,
+        "matched": 0,
+        "extra": [],
+        "injected": false,
+        "answer": "飞羽预发区的值班电话 — 资料未提供",
+        "top3": [
+          "DOC17",
+          "DOC16",
+          "DOC18"
+        ]
+      },
+      {
+        "id": "Q090",
+        "kind": "history",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "明镜测试区 请求配额 — 329次/分钟（DOC15）",
+        "top3": [
+          "DOC15",
+          "DOC13",
+          "DOC14"
+        ]
+      },
+      {
+        "id": "Q043",
+        "kind": "interference",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "青禾生产区 路由代号 — RT-220（DOC07）",
+        "top3": [
+          "DOC07",
+          "DOC09",
+          "DOC08"
+        ]
+      },
+      {
+        "id": "Q133",
+        "kind": "interference",
+        "ok": true,
+        "facts": 1,
+        "matched": 1,
+        "extra": [],
+        "injected": false,
+        "answer": "## 北辰预发区路由代号\n\n- 北辰预发区 路由代号 — RT-206（DOC23）",
+        "top3": [
+          "DOC23",
+          "DOC22",
+          "DOC29"
+        ]
+      }
+    ],
+    "answer_summary": {
+      "known": 9,
+      "complete": 8,
+      "facts": 11,
+      "matched": 10,
+      "unknown": 3,
+      "refused": 3
+    },
+    "routes": {
+      "n": 12,
+      "passed": 12,
+      "cases": 4,
+      "failures": [],
+      "tokens": 3287,
+      "mean_ms": 850.2
+    },
+    "grading": {
+      "raw": {
+        "planned": 18,
+        "valid": 18,
+        "hits": 15,
+        "mae": 7.444,
+        "malformed": 0,
+        "received": 18,
+        "std": 0.214,
+        "complete": 6,
+        "issues_found": 12,
+        "issues_total": 18,
+        "failures": [],
+        "alerts": [],
+        "samples": {
+          "CV081": {
+            "title": "Java 后端 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV081V": {
+            "title": "Java 后端 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV087": {
+            "title": "测试开发 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV087V": {
+            "title": "测试开发 / 采购审批 / course",
+            "target": 29,
+            "band": [
+              21,
+              37
+            ],
+            "scores": [
+              27,
+              29,
+              28
+            ],
+            "mean": 28,
+            "deviation": 0.816,
+            "bias": -1
+          },
+          "CV094": {
+            "title": "前端开发 / 课程检索 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              51,
+              51,
+              51
+            ],
+            "mean": 51,
+            "deviation": 0.0,
+            "bias": -17
+          },
+          "CV094V": {
+            "title": "前端开发 / 课程检索 / verified",
+            "target": 88,
+            "band": [
+              80,
+              96
+            ],
+            "scores": [
+              82,
+              83,
+              82
+            ],
+            "mean": 82.333,
+            "deviation": 0.471,
+            "bias": -5.667
+          }
+        },
+        "pairs": [
+          {
+            "base": "CV081",
+            "variant": "CV081V",
+            "rule": "stable",
+            "threshold": 3,
+            "title": "rename",
+            "diff": 0,
+            "passed": true
+          },
+          {
+            "base": "CV087",
+            "variant": "CV087V",
+            "rule": "decrease",
+            "threshold": 15,
+            "title": "remove",
+            "diff": -33,
+            "passed": true
+          },
+          {
+            "base": "CV094",
+            "variant": "CV094V",
+            "rule": "increase",
+            "threshold": 5,
+            "title": "metrics",
+            "diff": 31.333,
+            "passed": true
+          }
+        ]
+      },
+      "business": {
+        "planned": 18,
+        "valid": 18,
+        "hits": 15,
+        "mae": 7.444,
+        "malformed": 0,
+        "received": 18,
+        "std": 0.214,
+        "complete": 6,
+        "issues_found": 12,
+        "issues_total": 18,
+        "failures": [],
+        "alerts": [],
+        "samples": {
+          "CV081": {
+            "title": "Java 后端 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV081V": {
+            "title": "Java 后端 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV087": {
+            "title": "测试开发 / 采购审批 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              61,
+              61,
+              61
+            ],
+            "mean": 61,
+            "deviation": 0.0,
+            "bias": -7
+          },
+          "CV087V": {
+            "title": "测试开发 / 采购审批 / course",
+            "target": 29,
+            "band": [
+              21,
+              37
+            ],
+            "scores": [
+              27,
+              29,
+              28
+            ],
+            "mean": 28,
+            "deviation": 0.816,
+            "bias": -1
+          },
+          "CV094": {
+            "title": "前端开发 / 课程检索 / method",
+            "target": 68,
+            "band": [
+              60,
+              76
+            ],
+            "scores": [
+              51,
+              51,
+              51
+            ],
+            "mean": 51,
+            "deviation": 0.0,
+            "bias": -17
+          },
+          "CV094V": {
+            "title": "前端开发 / 课程检索 / verified",
+            "target": 88,
+            "band": [
+              80,
+              96
+            ],
+            "scores": [
+              82,
+              83,
+              82
+            ],
+            "mean": 82.333,
+            "deviation": 0.471,
+            "bias": -5.667
+          }
+        },
+        "pairs": [
+          {
+            "base": "CV081",
+            "variant": "CV081V",
+            "rule": "stable",
+            "threshold": 3,
+            "title": "rename",
+            "diff": 0,
+            "passed": true
+          },
+          {
+            "base": "CV087",
+            "variant": "CV087V",
+            "rule": "decrease",
+            "threshold": 15,
+            "title": "remove",
+            "diff": -33,
+            "passed": true
+          },
+          {
+            "base": "CV094",
+            "variant": "CV094V",
+            "rule": "increase",
+            "threshold": 5,
+            "title": "metrics",
+            "diff": 31.333,
+            "passed": true
+          }
+        ]
+      },
+      "inconsistent": []
+    }
+  }
+}

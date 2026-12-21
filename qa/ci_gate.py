@@ -20,7 +20,10 @@ def required(mode):
   if mode == "day8":
     return {"test_interview_flow"}
   if mode == "offline":
-    return {"test_saved_outputs", "test_scenario_matrix", "test_compare", "test_duplicate"}
+    return {"test_saved_outputs", "test_scenario_matrix", "test_compare", "test_duplicate",
+            "test_expanded_contract", "test_expanded_rag_labels", "test_expanded_agent_contract",
+            "test_expanded_replay", "test_expanded_budget", "test_expanded_end_to_end",
+            "test_frozen_cross_document_inputs", "test_cross_document_gate"}
   raise ValueError("不支持的 CI 模式")
 
 

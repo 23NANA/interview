@@ -1,5 +1,7 @@
 # 面试平台测试起步
 
+[扩展评测集与本机实测](expanded/README.md) 包括分组评分、变形测试、BM25 与向量对照、Spring AI 回合测试和付费请求预算校验。
+
 [Backend-01 全量 Java 测试与构建](backend01.md)
 
 [LLM-04 简历评分准确性回归](llm04.md) 包含百炼前后对照、Java 分项加总和落库验证。

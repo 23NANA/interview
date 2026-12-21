@@ -100,6 +100,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('test') {
+    def agentCases = rootProject.file('qa/data/expanded/agent.json')
+    inputs.file(agentCases)
+    systemProperty 'qa.agentCases', agentCases.absolutePath
     useJUnitPlatform()
 }
 

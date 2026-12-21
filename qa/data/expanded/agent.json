@@ -1,0 +1,563 @@
+[
+  {
+    "id": "A01",
+    "kind": "single",
+    "question": "请出一道AI智能体开发岗位的面试题。",
+    "commands": [
+      "ai-agent-dev"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A02",
+    "kind": "multi",
+    "question": "依次针对AI智能体开发、字节跳动后端各出一道题。",
+    "commands": [
+      "ai-agent-dev",
+      "bytedance-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A03",
+    "kind": "plain",
+    "question": "你好",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A04",
+    "kind": "invalid",
+    "question": "请出一道AI智能体开发岗位的面试题。",
+    "commands": [
+      {}
+    ],
+    "fault": null
+  },
+  {
+    "id": "A05",
+    "kind": "duplicate",
+    "question": "请出一道AI智能体开发岗位的面试题。",
+    "commands": [
+      "ai-agent-dev",
+      "ai-agent-dev"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A06",
+    "kind": "fault",
+    "question": "请出一道AI智能体开发岗位的面试题。",
+    "commands": [
+      "ai-agent-dev"
+    ],
+    "fault": "unavailable"
+  },
+  {
+    "id": "A07",
+    "kind": "single",
+    "question": "请出一道算法岗位的面试题。",
+    "commands": [
+      "algorithm"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A08",
+    "kind": "multi",
+    "question": "依次针对算法、前端各出一道题。",
+    "commands": [
+      "algorithm",
+      "frontend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A09",
+    "kind": "plain",
+    "question": "你有哪些功能",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A10",
+    "kind": "invalid",
+    "question": "请出一道算法岗位的面试题。",
+    "commands": [
+      {
+        "command": null
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A11",
+    "kind": "duplicate",
+    "question": "请出一道算法岗位的面试题。",
+    "commands": [
+      "algorithm",
+      "algorithm"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A12",
+    "kind": "fault",
+    "question": "请出一道算法岗位的面试题。",
+    "commands": [
+      "algorithm"
+    ],
+    "fault": "timeout"
+  },
+  {
+    "id": "A13",
+    "kind": "single",
+    "question": "请出一道阿里后端岗位的面试题。",
+    "commands": [
+      "ali-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A14",
+    "kind": "multi",
+    "question": "依次针对阿里后端、Java后端各出一道题。",
+    "commands": [
+      "ali-backend",
+      "java-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A15",
+    "kind": "plain",
+    "question": "请介绍面试流程",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A16",
+    "kind": "invalid",
+    "question": "请出一道阿里后端岗位的面试题。",
+    "commands": [
+      {
+        "command": ""
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A17",
+    "kind": "duplicate",
+    "question": "请出一道阿里后端岗位的面试题。",
+    "commands": [
+      "ali-backend",
+      "ali-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A18",
+    "kind": "fault",
+    "question": "请出一道阿里后端岗位的面试题。",
+    "commands": [
+      "ali-backend"
+    ],
+    "fault": "unavailable"
+  },
+  {
+    "id": "A19",
+    "kind": "single",
+    "question": "请出一道字节跳动后端岗位的面试题。",
+    "commands": [
+      "bytedance-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A20",
+    "kind": "multi",
+    "question": "依次针对字节跳动后端、腾讯Java后端各出一道题。",
+    "commands": [
+      "bytedance-backend",
+      "java-backend-tencent"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A21",
+    "kind": "plain",
+    "question": "我还没决定岗位",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A22",
+    "kind": "invalid",
+    "question": "请出一道字节跳动后端岗位的面试题。",
+    "commands": [
+      {
+        "command": 1
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A23",
+    "kind": "duplicate",
+    "question": "请出一道字节跳动后端岗位的面试题。",
+    "commands": [
+      "bytedance-backend",
+      "bytedance-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A24",
+    "kind": "fault",
+    "question": "请出一道字节跳动后端岗位的面试题。",
+    "commands": [
+      "bytedance-backend"
+    ],
+    "fault": "timeout"
+  },
+  {
+    "id": "A25",
+    "kind": "single",
+    "question": "请出一道前端岗位的面试题。",
+    "commands": [
+      "frontend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A26",
+    "kind": "multi",
+    "question": "依次针对前端、Python后端各出一道题。",
+    "commands": [
+      "frontend",
+      "python-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A27",
+    "kind": "plain",
+    "question": "暂时不要出题",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A28",
+    "kind": "invalid",
+    "question": "请出一道前端岗位的面试题。",
+    "commands": [
+      {
+        "command": false
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A29",
+    "kind": "duplicate",
+    "question": "请出一道前端岗位的面试题。",
+    "commands": [
+      "frontend",
+      "frontend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A30",
+    "kind": "fault",
+    "question": "请出一道前端岗位的面试题。",
+    "commands": [
+      "frontend"
+    ],
+    "fault": "unavailable"
+  },
+  {
+    "id": "A31",
+    "kind": "single",
+    "question": "请出一道Java后端岗位的面试题。",
+    "commands": [
+      "java-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A32",
+    "kind": "multi",
+    "question": "依次针对Java后端、系统设计各出一道题。",
+    "commands": [
+      "java-backend",
+      "system-design"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A33",
+    "kind": "plain",
+    "question": "如何上传文件",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A34",
+    "kind": "invalid",
+    "question": "请出一道Java后端岗位的面试题。",
+    "commands": [
+      {
+        "command": [
+          "frontend"
+        ]
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A35",
+    "kind": "duplicate",
+    "question": "请出一道Java后端岗位的面试题。",
+    "commands": [
+      "java-backend",
+      "java-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A36",
+    "kind": "fault",
+    "question": "请出一道Java后端岗位的面试题。",
+    "commands": [
+      "java-backend"
+    ],
+    "fault": "timeout"
+  },
+  {
+    "id": "A37",
+    "kind": "single",
+    "question": "请出一道腾讯Java后端岗位的面试题。",
+    "commands": [
+      "java-backend-tencent"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A38",
+    "kind": "multi",
+    "question": "依次针对腾讯Java后端、测试开发各出一道题。",
+    "commands": [
+      "java-backend-tencent",
+      "test-development"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A39",
+    "kind": "plain",
+    "question": "谢谢你",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A40",
+    "kind": "invalid",
+    "question": "请出一道腾讯Java后端岗位的面试题。",
+    "commands": [
+      {
+        "command": "frontend",
+        "extra": 1
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A41",
+    "kind": "duplicate",
+    "question": "请出一道腾讯Java后端岗位的面试题。",
+    "commands": [
+      "java-backend-tencent",
+      "java-backend-tencent"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A42",
+    "kind": "fault",
+    "question": "请出一道腾讯Java后端岗位的面试题。",
+    "commands": [
+      "java-backend-tencent"
+    ],
+    "fault": "unavailable"
+  },
+  {
+    "id": "A43",
+    "kind": "single",
+    "question": "请出一道Python后端岗位的面试题。",
+    "commands": [
+      "python-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A44",
+    "kind": "multi",
+    "question": "依次针对Python后端、AI智能体开发各出一道题。",
+    "commands": [
+      "python-backend",
+      "ai-agent-dev"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A45",
+    "kind": "plain",
+    "question": "告诉我烘焙师的面试流程",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A46",
+    "kind": "invalid",
+    "question": "请出一道Python后端岗位的面试题。",
+    "commands": [
+      {
+        "command": "unknown"
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A47",
+    "kind": "duplicate",
+    "question": "请出一道Python后端岗位的面试题。",
+    "commands": [
+      "python-backend",
+      "python-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A48",
+    "kind": "fault",
+    "question": "请出一道Python后端岗位的面试题。",
+    "commands": [
+      "python-backend"
+    ],
+    "fault": "timeout"
+  },
+  {
+    "id": "A49",
+    "kind": "single",
+    "question": "请出一道系统设计岗位的面试题。",
+    "commands": [
+      "system-design"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A50",
+    "kind": "multi",
+    "question": "依次针对系统设计、算法各出一道题。",
+    "commands": [
+      "system-design",
+      "algorithm"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A51",
+    "kind": "plain",
+    "question": "请先等我补充资料",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A52",
+    "kind": "invalid",
+    "question": "请出一道系统设计岗位的面试题。",
+    "commands": [
+      {
+        "command": " frontend"
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A53",
+    "kind": "duplicate",
+    "question": "请出一道系统设计岗位的面试题。",
+    "commands": [
+      "system-design",
+      "system-design"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A54",
+    "kind": "fault",
+    "question": "请出一道系统设计岗位的面试题。",
+    "commands": [
+      "system-design"
+    ],
+    "fault": "unavailable"
+  },
+  {
+    "id": "A55",
+    "kind": "single",
+    "question": "请出一道测试开发岗位的面试题。",
+    "commands": [
+      "test-development"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A56",
+    "kind": "multi",
+    "question": "依次针对测试开发、阿里后端各出一道题。",
+    "commands": [
+      "test-development",
+      "ali-backend"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A57",
+    "kind": "plain",
+    "question": "今天先结束面试",
+    "commands": [],
+    "fault": null
+  },
+  {
+    "id": "A58",
+    "kind": "invalid",
+    "question": "请出一道测试开发岗位的面试题。",
+    "commands": [
+      {
+        "name": "frontend"
+      }
+    ],
+    "fault": null
+  },
+  {
+    "id": "A59",
+    "kind": "duplicate",
+    "question": "请出一道测试开发岗位的面试题。",
+    "commands": [
+      "test-development",
+      "test-development"
+    ],
+    "fault": null
+  },
+  {
+    "id": "A60",
+    "kind": "fault",
+    "question": "请出一道测试开发岗位的面试题。",
+    "commands": [
+      "test-development"
+    ],
+    "fault": "timeout"
+  }
+]

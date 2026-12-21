@@ -13,8 +13,15 @@ if __package__:
 else:
   from stub import Handler
 
+REPLAY = None
+if os.getenv("QA_RAG_EMBEDDINGS"):
+  with open(os.environ["QA_RAG_EMBEDDINGS"], encoding="utf8") as stream:
+    REPLAY = json.load(stream)
+
 
 def embed(text):
+  if REPLAY is not None:
+    return REPLAY[text.strip()]
   vec = [0.0] * 1024
   for word in set(re.findall("[a-z]+", text.lower())):
     idx = int(hashlib.sha256(word.encode()).hexdigest(), 16) % len(vec)
@@ -54,7 +61,12 @@ class RagHandler(Handler):
         inputs = [inputs]
       items = []
       for i, text in enumerate(inputs):
-        value = embed(text)
+        try:
+          value = embed(text)
+        except KeyError:
+          print("unmatched replay input", len(text), hashlib.sha256(text.encode()).hexdigest()[:12],
+                "kb_id" in text, flush=True)
+          return self.send_json(400, {"error": {"message": "unknown replay input", "type": "qa"}})
         if body.get("encoding_format") == "base64":
           value = base64.b64encode(struct.pack("<1024f", *value)).decode()
         items.append(dict(index=i, object="embedding", embedding=value))

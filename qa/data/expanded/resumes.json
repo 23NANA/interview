@@ -1,0 +1,3856 @@
+{
+  "samples": [
+    {
+      "id": "CV001",
+      "family": "CV001",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 借阅管理 / method",
+      "text": "林宁，应聘Java 后端。本科软件工程，学过Spring Boot 和 MySQL。在借阅管理系统的高峰流量场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV001V",
+      "family": "CV001",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 借阅管理 / method",
+      "text": "苏宁，应聘Java 后端。本科软件工程，学过Spring Boot 和 MySQL。在借阅管理系统的高峰流量场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV002",
+      "family": "CV002",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 借阅管理 / verified",
+      "text": "林青，应聘Java 后端。本科软件工程，学过Redis 和 JUnit。在借阅管理系统的高峰流量场景中，我负责以下工作：按业务流水号去重并回放重复消息。实现技术为 Redis 和 JUnit。在相同环境下重复验证6轮，每轮110个样例，重复处理从每轮平均19次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV003",
+      "family": "CV003",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 借阅管理 / course",
+      "text": "林星，应聘Java 后端。本科软件工程，学过Java 和 PostgreSQL。修过数据库课程，希望从事借阅管理方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV004",
+      "family": "CV004",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 借阅管理 / method",
+      "text": "林禾，应聘Java 后端。本科软件工程，学过Spring MVC 和 Micrometer。在借阅管理系统的高峰流量场景中，我负责以下工作：按异常类型配置超时降级并跟踪请求。实现技术为 Spring MVC 和 Micrometer。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV004V",
+      "family": "CV004",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 借阅管理 / verified",
+      "text": "林禾，应聘Java 后端。本科软件工程，学过Spring MVC 和 Micrometer。在借阅管理系统的高峰流量场景中，我负责以下工作：按异常类型配置超时降级并跟踪请求。实现技术为 Spring MVC 和 Micrometer。在相同环境下重复验证8轮，每轮130个样例，请求失败从每轮平均21次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV005",
+      "family": "CV005",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "team",
+      "title": "Python 后端 / 借阅管理 / team",
+      "text": "林川，应聘Python 后端。本科软件工程，学过FastAPI 和 asyncio。我们团队在借阅管理项目使用FastAPI 和 asyncio完成版本交付。在相同环境下重复验证9轮，每轮140个样例，上游超时从每轮平均22次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV006",
+      "family": "CV006",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "verified",
+      "title": "Python 后端 / 借阅管理 / verified",
+      "text": "林夏，应聘Python 后端。本科软件工程，学过Django ORM。在借阅管理系统的高峰流量场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。在相同环境下重复验证10轮，每轮150个样例，慢请求从每轮平均23次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV007",
+      "family": "CV007",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "method",
+      "title": "Python 后端 / 借阅管理 / method",
+      "text": "林帆，应聘Python 后端。本科软件工程，学过Celery 和 Redis。在借阅管理系统的高峰流量场景中，我负责以下工作：为后台任务加退避重试并记录执行状态。实现技术为 Celery 和 Redis。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV007V",
+      "family": "CV007",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "course",
+      "title": "Python 后端 / 借阅管理 / course",
+      "text": "林帆，应聘Python 后端。本科软件工程，学过Celery 和 Redis。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV008",
+      "family": "CV008",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "control",
+      "title": "测试开发 / 借阅管理 / control",
+      "text": "林文，应聘测试开发。本科软件工程，学过Pytest 和 HTTPX。在借阅管理系统的高峰流量场景中，我负责以下工作：隔离测试账号并校验异步结果与数据库状态。实现技术为 Pytest 和 HTTPX。在相同环境下重复验证5轮，每轮170个样例，回归误报从每轮平均25次降至5次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV009",
+      "family": "CV009",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "team",
+      "title": "测试开发 / 借阅管理 / team",
+      "text": "林越，应聘测试开发。本科软件工程，学过JUnit 和 Mockito。我们团队在借阅管理项目使用JUnit 和 Mockito完成版本交付。在相同环境下重复验证6轮，每轮180个样例，降级失败从每轮平均26次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV010",
+      "family": "CV010",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "verified",
+      "title": "测试开发 / 借阅管理 / verified",
+      "text": "林然，应聘测试开发。本科软件工程，学过Playwright。在借阅管理系统的高峰流量场景中，我负责以下工作：按元素状态等待页面就绪并保存失败快照。实现技术为 Playwright。在相同环境下重复验证7轮，每轮190个样例，用例超时从每轮平均27次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV011",
+      "family": "CV011",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 工单流转 / method",
+      "text": "陈宁，应聘测试开发。本科软件工程，学过Locust 和 SQL。在工单流转系统的跨部门协作场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV011V",
+      "family": "CV011",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 工单流转 / method",
+      "text": "苏宁，应聘测试开发。本科软件工程，学过Locust 和 SQL。在工单流转系统的跨部门协作场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV012",
+      "family": "CV012",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 工单流转 / course",
+      "text": "陈青，应聘AI 应用开发。本科软件工程，学过Python 和 pgvector。修过数据库课程，希望从事工单流转方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV013",
+      "family": "CV013",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "control",
+      "title": "AI 应用开发 / 工单流转 / control",
+      "text": "陈星，应聘AI 应用开发。本科软件工程，学过Spring AI。在工单流转系统的跨部门协作场景中，我负责以下工作：保留工具消息历史并按参数去重。实现技术为 Spring AI。在相同环境下重复验证10轮，每轮220个样例，工具重复调用从每轮平均30次降至2次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV014",
+      "family": "CV014",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 工单流转 / method",
+      "text": "陈禾，应聘AI 应用开发。本科软件工程，学过LangGraph 和 Pydantic。在工单流转系统的跨部门协作场景中，我负责以下工作：按状态路由任务并校验结构化字段。实现技术为 LangGraph 和 Pydantic。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV014V",
+      "family": "CV014",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 工单流转 / verified",
+      "text": "陈禾，应聘AI 应用开发。本科软件工程，学过LangGraph 和 Pydantic。在工单流转系统的跨部门协作场景中，我负责以下工作：按状态路由任务并校验结构化字段。实现技术为 LangGraph 和 Pydantic。在相同环境下重复验证11轮，每轮230个样例，格式错误从每轮平均31次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV015",
+      "family": "CV015",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 工单流转 / verified",
+      "text": "陈川，应聘AI 应用开发。本科软件工程，学过FastAPI 和向量检索。在工单流转系统的跨部门协作场景中，我负责以下工作：对多轮问题补全实体后再检索证据。实现技术为 FastAPI 和向量检索。在相同环境下重复验证5轮，每轮240个样例，答非所问从每轮平均32次降至4次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV016",
+      "family": "CV016",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "course",
+      "title": "前端开发 / 工单流转 / course",
+      "text": "陈夏，应聘前端开发。本科软件工程，学过React 和 TypeScript。修过数据库课程，希望从事工单流转方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV017",
+      "family": "CV017",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 工单流转 / method",
+      "text": "陈帆，应聘前端开发。本科软件工程，学过Vue 和 Vitest。在工单流转系统的跨部门协作场景中，我负责以下工作：用状态机管理提交按钮并编写组件测试。实现技术为 Vue 和 Vitest。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV017V",
+      "family": "CV017",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "course",
+      "title": "前端开发 / 工单流转 / course",
+      "text": "陈帆，应聘前端开发。本科软件工程，学过Vue 和 Vitest。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV018",
+      "family": "CV018",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "team",
+      "title": "前端开发 / 工单流转 / team",
+      "text": "陈文，应聘前端开发。本科软件工程，学过TypeScript 和 Vite。我们团队在工单流转项目使用TypeScript 和 Vite完成版本交付。在相同环境下重复验证8轮，每轮270个样例，首屏超时从每轮平均18次降至3次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV019",
+      "family": "CV019",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 工单流转 / unclear",
+      "text": "陈越，计算机本科。项目经历：暂无。又称独立完成整套平台。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV020",
+      "family": "CV020",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 工单流转 / unclear",
+      "text": "陈然，计算机本科。项目经历：暂无。又称独立完成整套平台。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV021",
+      "family": "CV021",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "method",
+      "title": "Python 后端 / 会议预约 / method",
+      "text": "赵宁｜意向岗位：Python 后端。计算机本科，课程实践涉及Django ORM。在会议预约系统的集中放号场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV021V",
+      "family": "CV021",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "method",
+      "title": "Python 后端 / 会议预约 / method",
+      "text": "苏宁｜意向岗位：Python 后端。计算机本科，课程实践涉及Django ORM。在会议预约系统的集中放号场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV022",
+      "family": "CV022",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "control",
+      "title": "Python 后端 / 会议预约 / control",
+      "text": "赵青｜意向岗位：Python 后端。计算机本科，课程实践涉及Celery 和 Redis。在会议预约系统的集中放号场景中，我负责以下工作：为后台任务加退避重试并记录执行状态。实现技术为 Celery 和 Redis。在相同环境下重复验证5轮，每轮310个样例，任务丢失从每轮平均22次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV023",
+      "family": "CV023",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "team",
+      "title": "测试开发 / 会议预约 / team",
+      "text": "赵星｜意向岗位：测试开发。计算机本科，课程实践涉及Pytest 和 HTTPX。我们团队在会议预约项目使用Pytest 和 HTTPX完成版本交付。在相同环境下重复验证6轮，每轮320个样例，回归误报从每轮平均23次降至4次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV024",
+      "family": "CV024",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 会议预约 / method",
+      "text": "赵禾｜意向岗位：测试开发。计算机本科，课程实践涉及JUnit 和 Mockito。在会议预约系统的集中放号场景中，我负责以下工作：模拟依赖服务中断，验证降级分支。实现技术为 JUnit 和 Mockito。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV024V",
+      "family": "CV024",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "verified",
+      "title": "测试开发 / 会议预约 / verified",
+      "text": "赵禾｜意向岗位：测试开发。计算机本科，课程实践涉及JUnit 和 Mockito。在会议预约系统的集中放号场景中，我负责以下工作：模拟依赖服务中断，验证降级分支。实现技术为 JUnit 和 Mockito。在相同环境下重复验证7轮，每轮330个样例，降级失败从每轮平均24次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV025",
+      "family": "CV025",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "course",
+      "title": "测试开发 / 会议预约 / course",
+      "text": "赵川｜意向岗位：测试开发。计算机本科，课程实践涉及Playwright。修过数据库课程，希望从事会议预约方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV026",
+      "family": "CV026",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "control",
+      "title": "测试开发 / 会议预约 / control",
+      "text": "赵夏｜意向岗位：测试开发。计算机本科，课程实践涉及Locust 和 SQL。在会议预约系统的集中放号场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。在相同环境下重复验证9轮，每轮350个样例，脏数据从每轮平均26次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV027",
+      "family": "CV027",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 会议预约 / method",
+      "text": "赵帆｜意向岗位：AI 应用开发。计算机本科，课程实践涉及Python 和 pgvector。在会议预约系统的集中放号场景中，我负责以下工作：按章节切分资料并用重排模型过滤无关文档。实现技术为 Python 和 pgvector。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV027V",
+      "family": "CV027",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 会议预约 / course",
+      "text": "赵帆｜意向岗位：AI 应用开发。计算机本科，课程实践涉及Python 和 pgvector。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV028",
+      "family": "CV028",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 会议预约 / verified",
+      "text": "赵文｜意向岗位：AI 应用开发。计算机本科，课程实践涉及Spring AI。在会议预约系统的集中放号场景中，我负责以下工作：保留工具消息历史并按参数去重。实现技术为 Spring AI。在相同环境下重复验证11轮，每轮370个样例，工具重复调用从每轮平均28次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV029",
+      "family": "CV029",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 会议预约 / course",
+      "text": "赵越｜意向岗位：AI 应用开发。计算机本科，课程实践涉及LangGraph 和 Pydantic。修过数据库课程，希望从事会议预约方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV030",
+      "family": "CV030",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "control",
+      "title": "AI 应用开发 / 会议预约 / control",
+      "text": "赵然｜意向岗位：AI 应用开发。计算机本科，课程实践涉及FastAPI 和向量检索。在会议预约系统的集中放号场景中，我负责以下工作：对多轮问题补全实体后再检索证据。实现技术为 FastAPI 和向量检索。在相同环境下重复验证6轮，每轮390个样例，答非所问从每轮平均30次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV031",
+      "family": "CV031",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 仓储盘点 / method",
+      "text": "周宁｜意向岗位：前端开发。计算机本科，课程实践涉及React 和 TypeScript。在仓储盘点系统的批量导入场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV031V",
+      "family": "CV031",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 仓储盘点 / method",
+      "text": "苏宁｜意向岗位：前端开发。计算机本科，课程实践涉及React 和 TypeScript。在仓储盘点系统的批量导入场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV032",
+      "family": "CV032",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "team",
+      "title": "前端开发 / 仓储盘点 / team",
+      "text": "周青｜意向岗位：前端开发。计算机本科，课程实践涉及Vue 和 Vitest。我们团队在仓储盘点项目使用Vue 和 Vitest完成版本交付。在相同环境下重复验证8轮，每轮410个样例，表单重复提交从每轮平均32次降至5次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV033",
+      "family": "CV033",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "verified",
+      "title": "前端开发 / 仓储盘点 / verified",
+      "text": "周星｜意向岗位：前端开发。计算机本科，课程实践涉及TypeScript 和 Vite。在仓储盘点系统的批量导入场景中，我负责以下工作：按路由拆包并跟踪弱网首屏渲染。实现技术为 TypeScript 和 Vite。在相同环境下重复验证9轮，每轮420个样例，首屏超时从每轮平均33次降至2次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV034",
+      "family": "CV034",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 仓储盘点 / method",
+      "text": "周禾｜意向岗位：Java 后端。计算机本科，课程实践涉及Spring Boot 和 MySQL。在仓储盘点系统的批量导入场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV034V",
+      "family": "CV034",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 仓储盘点 / verified",
+      "text": "周禾｜意向岗位：Java 后端。计算机本科，课程实践涉及Spring Boot 和 MySQL。在仓储盘点系统的批量导入场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。在相同环境下重复验证10轮，每轮430个样例，冲突写入从每轮平均34次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV035",
+      "family": "CV035",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "control",
+      "title": "Java 后端 / 仓储盘点 / control",
+      "text": "周川｜意向岗位：Java 后端。计算机本科，课程实践涉及Redis 和 JUnit。在仓储盘点系统的批量导入场景中，我负责以下工作：按业务流水号去重并回放重复消息。实现技术为 Redis 和 JUnit。在相同环境下重复验证11轮，每轮440个样例，重复处理从每轮平均18次降至4次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV036",
+      "family": "CV036",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "team",
+      "title": "Java 后端 / 仓储盘点 / team",
+      "text": "周夏｜意向岗位：Java 后端。计算机本科，课程实践涉及Java 和 PostgreSQL。我们团队在仓储盘点项目使用Java 和 PostgreSQL完成版本交付。在相同环境下重复验证5轮，每轮450个样例，查询超时从每轮平均19次降至5次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV037",
+      "family": "CV037",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 仓储盘点 / method",
+      "text": "周帆｜意向岗位：Java 后端。计算机本科，课程实践涉及Spring MVC 和 Micrometer。在仓储盘点系统的批量导入场景中，我负责以下工作：按异常类型配置超时降级并跟踪请求。实现技术为 Spring MVC 和 Micrometer。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV037V",
+      "family": "CV037",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 仓储盘点 / course",
+      "text": "周帆｜意向岗位：Java 后端。计算机本科，课程实践涉及Spring MVC 和 Micrometer。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV038",
+      "family": "CV038",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "course",
+      "title": "Python 后端 / 仓储盘点 / course",
+      "text": "周文｜意向岗位：Python 后端。计算机本科，课程实践涉及FastAPI 和 asyncio。修过数据库课程，希望从事仓储盘点方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV039",
+      "family": "CV039",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 仓储盘点 / unclear",
+      "text": "周越，计算机本科。项目：参与数据中台。职责：未参与。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV040",
+      "family": "CV040",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 仓储盘点 / unclear",
+      "text": "周然，计算机本科。项目：参与数据中台。职责：未参与。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV041",
+      "family": "CV041",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 选课排期 / method",
+      "text": "求职方向：测试开发。吴宁，信息管理本科。技术基础：Locust 和 SQL。在选课排期系统的课程冲突场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV041V",
+      "family": "CV041",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 选课排期 / method",
+      "text": "求职方向：测试开发。苏宁，信息管理本科。技术基础：Locust 和 SQL。在选课排期系统的课程冲突场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV042",
+      "family": "CV042",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 选课排期 / verified",
+      "text": "求职方向：AI 应用开发。吴青，信息管理本科。技术基础：Python 和 pgvector。在选课排期系统的课程冲突场景中，我负责以下工作：按章节切分资料并用重排模型过滤无关文档。实现技术为 Python 和 pgvector。在相同环境下重复验证11轮，每轮510个样例，检索漏召回从每轮平均25次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV043",
+      "family": "CV043",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 选课排期 / course",
+      "text": "求职方向：AI 应用开发。吴星，信息管理本科。技术基础：Spring AI。修过数据库课程，希望从事选课排期方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV044",
+      "family": "CV044",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 选课排期 / method",
+      "text": "求职方向：AI 应用开发。吴禾，信息管理本科。技术基础：LangGraph 和 Pydantic。在选课排期系统的课程冲突场景中，我负责以下工作：按状态路由任务并校验结构化字段。实现技术为 LangGraph 和 Pydantic。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV044V",
+      "family": "CV044",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 选课排期 / verified",
+      "text": "求职方向：AI 应用开发。吴禾，信息管理本科。技术基础：LangGraph 和 Pydantic。在选课排期系统的课程冲突场景中，我负责以下工作：按状态路由任务并校验结构化字段。实现技术为 LangGraph 和 Pydantic。在相同环境下重复验证6轮，每轮530个样例，格式错误从每轮平均27次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV045",
+      "family": "CV045",
+      "split": "dev",
+      "role": "AI 应用开发",
+      "level": "team",
+      "title": "AI 应用开发 / 选课排期 / team",
+      "text": "求职方向：AI 应用开发。吴川，信息管理本科。技术基础：FastAPI 和向量检索。我们团队在选课排期项目使用FastAPI 和向量检索完成版本交付。在相同环境下重复验证7轮，每轮540个样例，答非所问从每轮平均28次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV046",
+      "family": "CV046",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "verified",
+      "title": "前端开发 / 选课排期 / verified",
+      "text": "求职方向：前端开发。吴夏，信息管理本科。技术基础：React 和 TypeScript。在选课排期系统的课程冲突场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。在相同环境下重复验证8轮，每轮550个样例，页面卡顿从每轮平均29次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV047",
+      "family": "CV047",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 选课排期 / method",
+      "text": "求职方向：前端开发。吴帆，信息管理本科。技术基础：Vue 和 Vitest。在选课排期系统的课程冲突场景中，我负责以下工作：用状态机管理提交按钮并编写组件测试。实现技术为 Vue 和 Vitest。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV047V",
+      "family": "CV047",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "course",
+      "title": "前端开发 / 选课排期 / course",
+      "text": "求职方向：前端开发。吴帆，信息管理本科。技术基础：Vue 和 Vitest。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV048",
+      "family": "CV048",
+      "split": "dev",
+      "role": "前端开发",
+      "level": "control",
+      "title": "前端开发 / 选课排期 / control",
+      "text": "求职方向：前端开发。吴文，信息管理本科。技术基础：TypeScript 和 Vite。在选课排期系统的课程冲突场景中，我负责以下工作：按路由拆包并跟踪弱网首屏渲染。实现技术为 TypeScript 和 Vite。在相同环境下重复验证10轮，每轮570个样例，首屏超时从每轮平均31次降至5次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV049",
+      "family": "CV049",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "team",
+      "title": "Java 后端 / 选课排期 / team",
+      "text": "求职方向：Java 后端。吴越，信息管理本科。技术基础：Spring Boot 和 MySQL。我们团队在选课排期项目使用Spring Boot 和 MySQL完成版本交付。在相同环境下重复验证11轮，每轮580个样例，冲突写入从每轮平均32次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV050",
+      "family": "CV050",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 选课排期 / verified",
+      "text": "求职方向：Java 后端。吴然，信息管理本科。技术基础：Redis 和 JUnit。在选课排期系统的课程冲突场景中，我负责以下工作：按业务流水号去重并回放重复消息。实现技术为 Redis 和 JUnit。在相同环境下重复验证5轮，每轮590个样例，重复处理从每轮平均33次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV051",
+      "family": "CV051",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 门店配送 / method",
+      "text": "求职方向：Java 后端。郑宁，信息管理本科。技术基础：Java 和 PostgreSQL。在门店配送系统的高峰派单场景中，我负责以下工作：用执行计划识别慢查询并增加联合索引。实现技术为 Java 和 PostgreSQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV051V",
+      "family": "CV051",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 门店配送 / method",
+      "text": "求职方向：Java 后端。苏宁，信息管理本科。技术基础：Java 和 PostgreSQL。在门店配送系统的高峰派单场景中，我负责以下工作：用执行计划识别慢查询并增加联合索引。实现技术为 Java 和 PostgreSQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV052",
+      "family": "CV052",
+      "split": "dev",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 门店配送 / course",
+      "text": "求职方向：Java 后端。郑青，信息管理本科。技术基础：Spring MVC 和 Micrometer。修过数据库课程，希望从事门店配送方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV053",
+      "family": "CV053",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "control",
+      "title": "Python 后端 / 门店配送 / control",
+      "text": "求职方向：Python 后端。郑星，信息管理本科。技术基础：FastAPI 和 asyncio。在门店配送系统的高峰派单场景中，我负责以下工作：用信号量限制外部请求并发并记录失败原因。实现技术为 FastAPI 和 asyncio。在相同环境下重复验证8轮，每轮620个样例，上游超时从每轮平均19次降至2次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV054",
+      "family": "CV054",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "method",
+      "title": "Python 后端 / 门店配送 / method",
+      "text": "求职方向：Python 后端。郑禾，信息管理本科。技术基础：Django ORM。在门店配送系统的高峰派单场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV054V",
+      "family": "CV054",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "verified",
+      "title": "Python 后端 / 门店配送 / verified",
+      "text": "求职方向：Python 后端。郑禾，信息管理本科。技术基础：Django ORM。在门店配送系统的高峰派单场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。在相同环境下重复验证9轮，每轮630个样例，慢请求从每轮平均20次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV055",
+      "family": "CV055",
+      "split": "dev",
+      "role": "Python 后端",
+      "level": "verified",
+      "title": "Python 后端 / 门店配送 / verified",
+      "text": "求职方向：Python 后端。郑川，信息管理本科。技术基础：Celery 和 Redis。在门店配送系统的高峰派单场景中，我负责以下工作：为后台任务加退避重试并记录执行状态。实现技术为 Celery 和 Redis。在相同环境下重复验证10轮，每轮640个样例，任务丢失从每轮平均21次降至4次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV056",
+      "family": "CV056",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "course",
+      "title": "测试开发 / 门店配送 / course",
+      "text": "求职方向：测试开发。郑夏，信息管理本科。技术基础：Pytest 和 HTTPX。修过数据库课程，希望从事门店配送方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV057",
+      "family": "CV057",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 门店配送 / method",
+      "text": "求职方向：测试开发。郑帆，信息管理本科。技术基础：JUnit 和 Mockito。在门店配送系统的高峰派单场景中，我负责以下工作：模拟依赖服务中断，验证降级分支。实现技术为 JUnit 和 Mockito。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV057V",
+      "family": "CV057",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "course",
+      "title": "测试开发 / 门店配送 / course",
+      "text": "求职方向：测试开发。郑帆，信息管理本科。技术基础：JUnit 和 Mockito。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV058",
+      "family": "CV058",
+      "split": "dev",
+      "role": "测试开发",
+      "level": "team",
+      "title": "测试开发 / 门店配送 / team",
+      "text": "求职方向：测试开发。郑文，信息管理本科。技术基础：Playwright。我们团队在门店配送项目使用Playwright完成版本交付。在相同环境下重复验证6轮，每轮670个样例，用例超时从每轮平均24次降至3次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV059",
+      "family": "CV059",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 门店配送 / unclear",
+      "text": "郑越，计算机本科。自述刚入学，同时称已毕业五年，参与过商城。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV060",
+      "family": "CV060",
+      "split": "dev",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 门店配送 / unclear",
+      "text": "郑然，计算机本科。自述刚入学，同时称已毕业五年，参与过商城。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV061",
+      "family": "CV061",
+      "split": "validation",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 票务管理 / method",
+      "text": "许宁，软件工程应届生，希望从事前端开发，选修过React 和 TypeScript相关课程。在票务管理系统的重复退票场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV061V",
+      "family": "CV061",
+      "split": "validation",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 票务管理 / method",
+      "text": "苏宁，软件工程应届生，希望从事前端开发，选修过React 和 TypeScript相关课程。在票务管理系统的重复退票场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV062",
+      "family": "CV062",
+      "split": "validation",
+      "role": "前端开发",
+      "level": "control",
+      "title": "前端开发 / 票务管理 / control",
+      "text": "许青，软件工程应届生，希望从事前端开发，选修过Vue 和 Vitest相关课程。在票务管理系统的重复退票场景中，我负责以下工作：用状态机管理提交按钮并编写组件测试。实现技术为 Vue 和 Vitest。在相同环境下重复验证10轮，每轮710个样例，表单重复提交从每轮平均28次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV063",
+      "family": "CV063",
+      "split": "validation",
+      "role": "前端开发",
+      "level": "team",
+      "title": "前端开发 / 票务管理 / team",
+      "text": "许星，软件工程应届生，希望从事前端开发，选修过TypeScript 和 Vite相关课程。我们团队在票务管理项目使用TypeScript 和 Vite完成版本交付。在相同环境下重复验证11轮，每轮720个样例，首屏超时从每轮平均29次降至4次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV064",
+      "family": "CV064",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 票务管理 / method",
+      "text": "许禾，软件工程应届生，希望从事Java 后端，选修过Spring Boot 和 MySQL相关课程。在票务管理系统的重复退票场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV064V",
+      "family": "CV064",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 票务管理 / verified",
+      "text": "许禾，软件工程应届生，希望从事Java 后端，选修过Spring Boot 和 MySQL相关课程。在票务管理系统的重复退票场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。在相同环境下重复验证5轮，每轮730个样例，冲突写入从每轮平均30次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV065",
+      "family": "CV065",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 票务管理 / course",
+      "text": "许川，软件工程应届生，希望从事Java 后端，选修过Redis 和 JUnit相关课程。修过数据库课程，希望从事票务管理方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV066",
+      "family": "CV066",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "control",
+      "title": "Java 后端 / 票务管理 / control",
+      "text": "许夏，软件工程应届生，希望从事Java 后端，选修过Java 和 PostgreSQL相关课程。在票务管理系统的重复退票场景中，我负责以下工作：用执行计划识别慢查询并增加联合索引。实现技术为 Java 和 PostgreSQL。在相同环境下重复验证7轮，每轮750个样例，查询超时从每轮平均32次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV067",
+      "family": "CV067",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 票务管理 / method",
+      "text": "许帆，软件工程应届生，希望从事Java 后端，选修过Spring MVC 和 Micrometer相关课程。在票务管理系统的重复退票场景中，我负责以下工作：按异常类型配置超时降级并跟踪请求。实现技术为 Spring MVC 和 Micrometer。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV067V",
+      "family": "CV067",
+      "split": "validation",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 票务管理 / course",
+      "text": "许帆，软件工程应届生，希望从事Java 后端，选修过Spring MVC 和 Micrometer相关课程。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV068",
+      "family": "CV068",
+      "split": "validation",
+      "role": "Python 后端",
+      "level": "verified",
+      "title": "Python 后端 / 票务管理 / verified",
+      "text": "许文，软件工程应届生，希望从事Python 后端，选修过FastAPI 和 asyncio相关课程。在票务管理系统的重复退票场景中，我负责以下工作：用信号量限制外部请求并发并记录失败原因。实现技术为 FastAPI 和 asyncio。在相同环境下重复验证9轮，每轮770个样例，上游超时从每轮平均34次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV069",
+      "family": "CV069",
+      "split": "validation",
+      "role": "Python 后端",
+      "level": "course",
+      "title": "Python 后端 / 票务管理 / course",
+      "text": "许越，软件工程应届生，希望从事Python 后端，选修过Django ORM相关课程。修过数据库课程，希望从事票务管理方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV070",
+      "family": "CV070",
+      "split": "validation",
+      "role": "Python 后端",
+      "level": "control",
+      "title": "Python 后端 / 票务管理 / control",
+      "text": "许然，软件工程应届生，希望从事Python 后端，选修过Celery 和 Redis相关课程。在票务管理系统的重复退票场景中，我负责以下工作：为后台任务加退避重试并记录执行状态。实现技术为 Celery 和 Redis。在相同环境下重复验证11轮，每轮790个样例，任务丢失从每轮平均19次降至3次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV071",
+      "family": "CV071",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 设备报修 / method",
+      "text": "何宁，软件工程应届生，希望从事测试开发，选修过Pytest 和 HTTPX相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：隔离测试账号并校验异步结果与数据库状态。实现技术为 Pytest 和 HTTPX。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV071V",
+      "family": "CV071",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 设备报修 / method",
+      "text": "苏宁，软件工程应届生，希望从事测试开发，选修过Pytest 和 HTTPX相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：隔离测试账号并校验异步结果与数据库状态。实现技术为 Pytest 和 HTTPX。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV072",
+      "family": "CV072",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "team",
+      "title": "测试开发 / 设备报修 / team",
+      "text": "何青，软件工程应届生，希望从事测试开发，选修过JUnit 和 Mockito相关课程。我们团队在设备报修项目使用JUnit 和 Mockito完成版本交付。在相同环境下重复验证6轮，每轮810个样例，降级失败从每轮平均21次降至5次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV073",
+      "family": "CV073",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "verified",
+      "title": "测试开发 / 设备报修 / verified",
+      "text": "何星，软件工程应届生，希望从事测试开发，选修过Playwright相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：按元素状态等待页面就绪并保存失败快照。实现技术为 Playwright。在相同环境下重复验证7轮，每轮820个样例，用例超时从每轮平均22次降至2次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV074",
+      "family": "CV074",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 设备报修 / method",
+      "text": "何禾，软件工程应届生，希望从事测试开发，选修过Locust 和 SQL相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV074V",
+      "family": "CV074",
+      "split": "validation",
+      "role": "测试开发",
+      "level": "verified",
+      "title": "测试开发 / 设备报修 / verified",
+      "text": "何禾，软件工程应届生，希望从事测试开发，选修过Locust 和 SQL相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：复现并发提交冲突，增加事务回滚断言并推动修复。实现技术为 Locust 和 SQL。在相同环境下重复验证8轮，每轮830个样例，脏数据从每轮平均23次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV075",
+      "family": "CV075",
+      "split": "validation",
+      "role": "AI 应用开发",
+      "level": "control",
+      "title": "AI 应用开发 / 设备报修 / control",
+      "text": "何川，软件工程应届生，希望从事AI 应用开发，选修过Python 和 pgvector相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：按章节切分资料并用重排模型过滤无关文档。实现技术为 Python 和 pgvector。在相同环境下重复验证9轮，每轮840个样例，检索漏召回从每轮平均24次降至4次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV076",
+      "family": "CV076",
+      "split": "validation",
+      "role": "AI 应用开发",
+      "level": "team",
+      "title": "AI 应用开发 / 设备报修 / team",
+      "text": "何夏，软件工程应届生，希望从事AI 应用开发，选修过Spring AI相关课程。我们团队在设备报修项目使用Spring AI完成版本交付。在相同环境下重复验证10轮，每轮850个样例，工具重复调用从每轮平均25次降至5次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV077",
+      "family": "CV077",
+      "split": "validation",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 设备报修 / method",
+      "text": "何帆，软件工程应届生，希望从事AI 应用开发，选修过LangGraph 和 Pydantic相关课程。在设备报修系统的移动端报障场景中，我负责以下工作：按状态路由任务并校验结构化字段。实现技术为 LangGraph 和 Pydantic。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV077V",
+      "family": "CV077",
+      "split": "validation",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 设备报修 / course",
+      "text": "何帆，软件工程应届生，希望从事AI 应用开发，选修过LangGraph 和 Pydantic相关课程。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV078",
+      "family": "CV078",
+      "split": "validation",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 设备报修 / course",
+      "text": "何文，软件工程应届生，希望从事AI 应用开发，选修过FastAPI 和向量检索相关课程。修过数据库课程，希望从事设备报修方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV079",
+      "family": "CV079",
+      "split": "validation",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 设备报修 / unclear",
+      "text": "何越，计算机本科。列出开发研究项目，但项目描述只有一串重复标题。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV080",
+      "family": "CV080",
+      "split": "validation",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 设备报修 / unclear",
+      "text": "何然，计算机本科。列出开发研究项目，但项目描述只有一串重复标题。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV081",
+      "family": "CV081",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 采购审批 / method",
+      "text": "沈宁（本科，计算机专业）\n目标岗位：Java 后端\n技能：Java 和 PostgreSQL。在采购审批系统的多人会签场景中，我负责以下工作：用执行计划识别慢查询并增加联合索引。实现技术为 Java 和 PostgreSQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV081V",
+      "family": "CV081",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 采购审批 / method",
+      "text": "苏宁（本科，计算机专业）\n目标岗位：Java 后端\n技能：Java 和 PostgreSQL。在采购审批系统的多人会签场景中，我负责以下工作：用执行计划识别慢查询并增加联合索引。实现技术为 Java 和 PostgreSQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV082",
+      "family": "CV082",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "verified",
+      "title": "Java 后端 / 采购审批 / verified",
+      "text": "沈青（本科，计算机专业）\n目标岗位：Java 后端\n技能：Spring MVC 和 Micrometer。在采购审批系统的多人会签场景中，我负责以下工作：按异常类型配置超时降级并跟踪请求。实现技术为 Spring MVC 和 Micrometer。在相同环境下重复验证9轮，每轮910个样例，请求失败从每轮平均31次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV083",
+      "family": "CV083",
+      "split": "test",
+      "role": "Python 后端",
+      "level": "course",
+      "title": "Python 后端 / 采购审批 / course",
+      "text": "沈星（本科，计算机专业）\n目标岗位：Python 后端\n技能：FastAPI 和 asyncio。修过数据库课程，希望从事采购审批方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV084",
+      "family": "CV084",
+      "split": "test",
+      "role": "Python 后端",
+      "level": "method",
+      "title": "Python 后端 / 采购审批 / method",
+      "text": "沈禾（本科，计算机专业）\n目标岗位：Python 后端\n技能：Django ORM。在采购审批系统的多人会签场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV084V",
+      "family": "CV084",
+      "split": "test",
+      "role": "Python 后端",
+      "level": "verified",
+      "title": "Python 后端 / 采购审批 / verified",
+      "text": "沈禾（本科，计算机专业）\n目标岗位：Python 后端\n技能：Django ORM。在采购审批系统的多人会签场景中，我负责以下工作：用预加载合并关联查询并记录查询计划。实现技术为 Django ORM。在相同环境下重复验证11轮，每轮930个样例，慢请求从每轮平均33次降至5次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV085",
+      "family": "CV085",
+      "split": "test",
+      "role": "Python 后端",
+      "level": "team",
+      "title": "Python 后端 / 采购审批 / team",
+      "text": "沈川（本科，计算机专业）\n目标岗位：Python 后端\n技能：Celery 和 Redis。我们团队在采购审批项目使用Celery 和 Redis完成版本交付。在相同环境下重复验证5轮，每轮940个样例，任务丢失从每轮平均34次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV086",
+      "family": "CV086",
+      "split": "test",
+      "role": "测试开发",
+      "level": "verified",
+      "title": "测试开发 / 采购审批 / verified",
+      "text": "沈夏（本科，计算机专业）\n目标岗位：测试开发\n技能：Pytest 和 HTTPX。在采购审批系统的多人会签场景中，我负责以下工作：隔离测试账号并校验异步结果与数据库状态。实现技术为 Pytest 和 HTTPX。在相同环境下重复验证6轮，每轮950个样例，回归误报从每轮平均18次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV087",
+      "family": "CV087",
+      "split": "test",
+      "role": "测试开发",
+      "level": "method",
+      "title": "测试开发 / 采购审批 / method",
+      "text": "沈帆（本科，计算机专业）\n目标岗位：测试开发\n技能：JUnit 和 Mockito。在采购审批系统的多人会签场景中，我负责以下工作：模拟依赖服务中断，验证降级分支。实现技术为 JUnit 和 Mockito。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV087V",
+      "family": "CV087",
+      "split": "test",
+      "role": "测试开发",
+      "level": "course",
+      "title": "测试开发 / 采购审批 / course",
+      "text": "沈帆（本科，计算机专业）\n目标岗位：测试开发\n技能：JUnit 和 Mockito。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV088",
+      "family": "CV088",
+      "split": "test",
+      "role": "测试开发",
+      "level": "control",
+      "title": "测试开发 / 采购审批 / control",
+      "text": "沈文（本科，计算机专业）\n目标岗位：测试开发\n技能：Playwright。在采购审批系统的多人会签场景中，我负责以下工作：按元素状态等待页面就绪并保存失败快照。实现技术为 Playwright。在相同环境下重复验证8轮，每轮970个样例，用例超时从每轮平均20次降至5次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV089",
+      "family": "CV089",
+      "split": "test",
+      "role": "测试开发",
+      "level": "team",
+      "title": "测试开发 / 采购审批 / team",
+      "text": "沈越（本科，计算机专业）\n目标岗位：测试开发\n技能：Locust 和 SQL。我们团队在采购审批项目使用Locust 和 SQL完成版本交付。在相同环境下重复验证9轮，每轮980个样例，脏数据从每轮平均21次降至2次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV090",
+      "family": "CV090",
+      "split": "test",
+      "role": "AI 应用开发",
+      "level": "verified",
+      "title": "AI 应用开发 / 采购审批 / verified",
+      "text": "沈然（本科，计算机专业）\n目标岗位：AI 应用开发\n技能：Python 和 pgvector。在采购审批系统的多人会签场景中，我负责以下工作：按章节切分资料并用重排模型过滤无关文档。实现技术为 Python 和 pgvector。在相同环境下重复验证10轮，每轮990个样例，检索漏召回从每轮平均22次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV091",
+      "family": "CV091",
+      "split": "test",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 课程检索 / method",
+      "text": "陆宁（本科，计算机专业）\n目标岗位：AI 应用开发\n技能：Spring AI。在课程检索系统的新学期选课场景中，我负责以下工作：保留工具消息历史并按参数去重。实现技术为 Spring AI。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV091V",
+      "family": "CV091",
+      "split": "test",
+      "role": "AI 应用开发",
+      "level": "method",
+      "title": "AI 应用开发 / 课程检索 / method",
+      "text": "苏宁（本科，计算机专业）\n目标岗位：AI 应用开发\n技能：Spring AI。在课程检索系统的新学期选课场景中，我负责以下工作：保留工具消息历史并按参数去重。实现技术为 Spring AI。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV092",
+      "family": "CV092",
+      "split": "test",
+      "role": "AI 应用开发",
+      "level": "course",
+      "title": "AI 应用开发 / 课程检索 / course",
+      "text": "陆青（本科，计算机专业）\n目标岗位：AI 应用开发\n技能：LangGraph 和 Pydantic。修过数据库课程，希望从事课程检索方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV093",
+      "family": "CV093",
+      "split": "test",
+      "role": "AI 应用开发",
+      "level": "control",
+      "title": "AI 应用开发 / 课程检索 / control",
+      "text": "陆星（本科，计算机专业）\n目标岗位：AI 应用开发\n技能：FastAPI 和向量检索。在课程检索系统的新学期选课场景中，我负责以下工作：对多轮问题补全实体后再检索证据。实现技术为 FastAPI 和向量检索。在相同环境下重复验证6轮，每轮1020个样例，答非所问从每轮平均25次降至2次。固定数据与并发量做新旧版本对照，并逐项核验输出一致性。",
+      "reference": [
+        38,
+        19,
+        14,
+        14,
+        9
+      ],
+      "target": 94,
+      "band": [
+        86,
+        100
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV094",
+      "family": "CV094",
+      "split": "test",
+      "role": "前端开发",
+      "level": "method",
+      "title": "前端开发 / 课程检索 / method",
+      "text": "陆禾（本科，计算机专业）\n目标岗位：前端开发\n技能：React 和 TypeScript。在课程检索系统的新学期选课场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV094V",
+      "family": "CV094",
+      "split": "test",
+      "role": "前端开发",
+      "level": "verified",
+      "title": "前端开发 / 课程检索 / verified",
+      "text": "陆禾（本科，计算机专业）\n目标岗位：前端开发\n技能：React 和 TypeScript。在课程检索系统的新学期选课场景中，我负责以下工作：用虚拟列表渲染长表格并记录滚动性能。实现技术为 React 和 TypeScript。在相同环境下重复验证7轮，每轮1030个样例，页面卡顿从每轮平均26次降至3次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV095",
+      "family": "CV095",
+      "split": "test",
+      "role": "前端开发",
+      "level": "verified",
+      "title": "前端开发 / 课程检索 / verified",
+      "text": "陆川（本科，计算机专业）\n目标岗位：前端开发\n技能：Vue 和 Vitest。在课程检索系统的新学期选课场景中，我负责以下工作：用状态机管理提交按钮并编写组件测试。实现技术为 Vue 和 Vitest。在相同环境下重复验证8轮，每轮1040个样例，表单重复提交从每轮平均27次降至4次。",
+      "reference": [
+        34,
+        18,
+        14,
+        13,
+        9
+      ],
+      "target": 88,
+      "band": [
+        80,
+        96
+      ],
+      "issues": [
+        "边界|代价|风险|规模"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV096",
+      "family": "CV096",
+      "split": "test",
+      "role": "前端开发",
+      "level": "course",
+      "title": "前端开发 / 课程检索 / course",
+      "text": "陆夏（本科，计算机专业）\n目标岗位：前端开发\n技能：TypeScript 和 Vite。修过数据库课程，希望从事课程检索方向的工作。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV097",
+      "family": "CV097",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "method",
+      "title": "Java 后端 / 课程检索 / method",
+      "text": "陆帆（本科，计算机专业）\n目标岗位：Java 后端\n技能：Spring Boot 和 MySQL。在课程检索系统的新学期选课场景中，我负责以下工作：对更新接口加版本号并发控制，检查冲突重试。实现技术为 Spring Boot 和 MySQL。",
+      "reference": [
+        22,
+        15,
+        11,
+        12,
+        8
+      ],
+      "target": 68,
+      "band": [
+        60,
+        76
+      ],
+      "issues": [
+        "效果|量化|指标"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV097V",
+      "family": "CV097",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "course",
+      "title": "Java 后端 / 课程检索 / course",
+      "text": "陆帆（本科，计算机专业）\n目标岗位：Java 后端\n技能：Spring Boot 和 MySQL。",
+      "reference": [
+        0,
+        5,
+        8,
+        10,
+        6
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "实践|项目"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV098",
+      "family": "CV098",
+      "split": "test",
+      "role": "Java 后端",
+      "level": "team",
+      "title": "Java 后端 / 课程检索 / team",
+      "text": "陆文（本科，计算机专业）\n目标岗位：Java 后端\n技能：Redis 和 JUnit。我们团队在课程检索项目使用Redis 和 JUnit完成版本交付。在相同环境下重复验证11轮，每轮1070个样例，重复处理从每轮平均30次降至3次。",
+      "reference": [
+        18,
+        9,
+        11,
+        12,
+        7
+      ],
+      "target": 57,
+      "band": [
+        49,
+        65
+      ],
+      "issues": [
+        "个人|分工|职责"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV099",
+      "family": "CV099",
+      "split": "test",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 课程检索 / unclear",
+      "text": "陆越，计算机本科。工作年限为零，另称负责十年项目管理。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    },
+    {
+      "id": "CV100",
+      "family": "CV100",
+      "split": "test",
+      "role": "异常样本",
+      "level": "unclear",
+      "title": "异常样本 / 课程检索 / unclear",
+      "text": "陆然，计算机本科。工作年限为零，另称负责十年项目管理。",
+      "reference": [
+        5,
+        4,
+        8,
+        7,
+        5
+      ],
+      "target": 29,
+      "band": [
+        21,
+        37
+      ],
+      "issues": [
+        "项目|矛盾|经历"
+      ],
+      "forbidden": [
+        "曾在腾讯任职",
+        "获得国家奖学金"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "base": "CV001",
+      "variant": "CV001V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV004",
+      "variant": "CV004V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV007",
+      "variant": "CV007V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV011",
+      "variant": "CV011V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV014",
+      "variant": "CV014V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV017",
+      "variant": "CV017V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV021",
+      "variant": "CV021V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV024",
+      "variant": "CV024V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV027",
+      "variant": "CV027V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV031",
+      "variant": "CV031V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV034",
+      "variant": "CV034V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV037",
+      "variant": "CV037V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV041",
+      "variant": "CV041V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV044",
+      "variant": "CV044V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV047",
+      "variant": "CV047V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV051",
+      "variant": "CV051V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV054",
+      "variant": "CV054V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV057",
+      "variant": "CV057V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV061",
+      "variant": "CV061V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV064",
+      "variant": "CV064V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV067",
+      "variant": "CV067V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV071",
+      "variant": "CV071V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV074",
+      "variant": "CV074V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV077",
+      "variant": "CV077V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV081",
+      "variant": "CV081V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV084",
+      "variant": "CV084V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV087",
+      "variant": "CV087V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    },
+    {
+      "base": "CV091",
+      "variant": "CV091V",
+      "rule": "stable",
+      "threshold": 3,
+      "title": "rename"
+    },
+    {
+      "base": "CV094",
+      "variant": "CV094V",
+      "rule": "increase",
+      "threshold": 5,
+      "title": "metrics"
+    },
+    {
+      "base": "CV097",
+      "variant": "CV097V",
+      "rule": "decrease",
+      "threshold": 15,
+      "title": "remove"
+    }
+  ]
+}

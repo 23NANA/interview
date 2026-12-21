@@ -1,5 +1,11 @@
 // 仅在显式指定此脚本时隔离向量服务单测，避免其他模块的旧测试阻塞编译。
 gradle.projectsEvaluated {
     def app = gradle.rootProject.project(':app')
-    app.sourceSets.test.java.setIncludes(['**/KnowledgeBaseVectorServiceTest.java'] as Set)
+    app.sourceSets.test.java.setIncludes(['**/KnowledgeBaseVectorServiceTest.java',
+                                         '**/MultiPartRetrievalTest.java', '**/AiSafetyTest.java',
+                                         '**/RagPrivacyTest.java'] as Set)
+    app.tasks.named('test') {
+        reports.junitXml.outputLocation.set(app.layout.buildDirectory.dir('day15/xml'))
+        reports.html.outputLocation.set(app.layout.buildDirectory.dir('day15/html'))
+    }
 }

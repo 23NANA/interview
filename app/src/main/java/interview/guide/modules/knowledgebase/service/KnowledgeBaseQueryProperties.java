@@ -22,6 +22,7 @@ public class KnowledgeBaseQueryProperties {
 
     @Data
     public static class Search {
+        private boolean multiPartEnabled = true;
         private int shortQueryLength = 4;
         private int topkShort = 20;
         private int topkMedium = 12;

@@ -54,7 +54,7 @@ def java(report):
   for t in ET.parse(xml).iter("testcase"):
     issues = [e.get("message", e.tag)[:300] for e in t if e.tag in ("failure", "error", "skipped")]
     report["java"].append(dict(name=t.get("name"), ok=not issues, issues=issues))
-  if len(report["java"]) < 22:
+  if len(report["java"]) < 26 + 60 * 3:
     raise ValueError("Java 场景未执行完整")
   report["java_complete"] = True
 

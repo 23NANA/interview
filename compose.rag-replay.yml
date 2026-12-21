@@ -1,0 +1,14 @@
+services:
+  model:
+    environment:
+      QA_RAG_EMBEDDINGS: /replay.json
+    volumes:
+      - ${QA_RAG_REPLAY_FILE:?missing embeddings}:/replay.json:ro
+  app:
+    extra_hosts:
+      - "dashscope.aliyuncs.com:127.0.0.1"
+    environment:
+      # The original embedding batch used only the document body, without generated kb_id.
+      SPRING_AI_OPENAI_EMBEDDING_METADATA_MODE: "NONE"
+      APP_AI_RAG_MULTI_PART_ENABLED: ${QA_RAG_MULTI_PART:?missing flag}
+      APP_AI_RAG_MIN_SCORE_DEFAULT: "0.28"
