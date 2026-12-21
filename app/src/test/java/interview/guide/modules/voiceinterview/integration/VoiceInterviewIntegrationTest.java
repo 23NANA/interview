@@ -125,6 +125,17 @@ class VoiceInterviewIntegrationTest {
         verify(resumes).findByIdAndOwnerId(9L, 7L);
     }
 
+    @Test
+    @DisplayName("创建请求未传可选配置时默认从技术环节开始")
+    void optionalPhaseSettings() {
+        var request = CreateSessionRequest.builder().skillId("java-backend")
+                .introEnabled(null).techEnabled(null).projectEnabled(null).hrEnabled(null)
+                .plannedDuration(null).build();
+        var response = voiceInterviewService.createSession(request);
+        assertEquals("TECH", response.getCurrentPhase());
+        assertEquals(30, response.getPlannedDuration());
+    }
+
     @Nested
     @DisplayName("完整面试流程测试")
     class CompleteInterviewFlowTests {

@@ -74,6 +74,12 @@ public class VoiceInterviewService {
         if (request.getResumeId() != null && resumeRepository.findByIdAndOwnerId(request.getResumeId(), owner).isEmpty()) {
             throw new BusinessException(ErrorCode.RESUME_NOT_FOUND);
         }
+        // JSON 中省略字段或显式传 null 时，保持与 DTO 构建器一致的默认值。
+        request.setIntroEnabled(Boolean.TRUE.equals(request.getIntroEnabled()));
+        request.setTechEnabled(!Boolean.FALSE.equals(request.getTechEnabled()));
+        request.setProjectEnabled(!Boolean.FALSE.equals(request.getProjectEnabled()));
+        request.setHrEnabled(!Boolean.FALSE.equals(request.getHrEnabled()));
+        if (request.getPlannedDuration() == null) request.setPlannedDuration(30);
         if (determineFirstPhase(request) == VoiceInterviewSessionEntity.InterviewPhase.COMPLETED) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "请至少选择一个面试环节");
         }
